@@ -126,6 +126,7 @@
       display: flex;
       flex-direction: column;
       width: 100%;
+      min-width: 0;
     }
 
     .tab-section.hidden {
@@ -337,27 +338,38 @@
       border-color: var(--accent);
     }
 
+    .source-field-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-field-group > select,
+    .source-field-group > input {
+      flex: 1 1 165px;
+      min-width: 150px;
+    }
+
     .hint {
       font-size: 12px;
       color: var(--fg-secondary);
       margin-bottom: 10px;
     }
 
-    /* Table */
+    /* Table - Fits cleanly with zero horizontal scroll */
     .table-wrap {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      overflow-x: auto;
+      width: 100%;
+      overflow-x: hidden;
       overflow-y: visible;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x pan-y;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
+      table-layout: fixed;
     }
 
     th {
@@ -367,15 +379,18 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       text-align: left;
-      padding: 12px 10px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--border-subtle);
+      word-break: break-word;
     }
 
     td {
-      padding: 9px 10px;
+      padding: 8px;
       border-bottom: 1px solid var(--row-divider);
       font-size: 13px;
       vertical-align: middle;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     tr.source-row {
@@ -388,8 +403,8 @@
       background-color: var(--source-row-bg);
       color: var(--fg-primary);
       font-weight: 700;
-      font-size: 13px;
-      padding: 11px 12px;
+      font-size: 12px;
+      padding: 9px 10px;
       border-top: 1px solid var(--border-subtle);
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -398,10 +413,62 @@
       background-color: var(--bg-hover);
     }
 
+    .source-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .source-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .source-name-text {
+      font-weight: 700;
+      color: var(--fg-primary);
+    }
+
+    .source-date-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-secondary);
+      white-space: nowrap;
+    }
+
+    .source-toggle-btn {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1.2;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .source-toggle-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     tr.item-row {
       user-select: none;
       -webkit-user-select: none;
       cursor: pointer;
+    }
+
+    tr.item-row.collapsed-group {
+      display: none;
     }
 
     tr.status-not-listed td { background-color: var(--status-not-listed); }
@@ -416,14 +483,21 @@
     }
 
     .indented-cell {
-      padding-left: 26px !important;
+      padding-left: 10px !important;
     }
 
-    .cell-text {
+    .cell-name {
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .cell-price {
+      font-weight: 600;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: 2px 4px;
     }
 
     .icon-btn {
@@ -431,12 +505,12 @@
       color: var(--fg-secondary);
       border: none;
       border-radius: 4px;
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -455,37 +529,39 @@
     .actions-cell {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      flex-wrap: nowrap;
     }
 
-    /* Status Action Buttons */
-    .status-cell-wrap {
+    /* Stacked Multi-Line Status Cell: current status on top, buttons below */
+    .status-cell-stack {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
     }
 
     .status-label {
       font-weight: 700;
-      font-size: 12px;
-      white-space: nowrap;
+      font-size: 11px;
+      line-height: 1.2;
+      color: var(--fg-primary);
     }
 
     .status-action-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .status-action-btn {
       border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 11px;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 10px;
       font-weight: 700;
+      line-height: 1.2;
       cursor: pointer;
       background-color: var(--bg-input);
       color: var(--fg-primary);
@@ -506,8 +582,8 @@
     }
 
     .settle-checkbox {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -544,7 +620,7 @@
 
     .settle-kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
     }
 
@@ -571,7 +647,7 @@
 
     .settle-columns {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
     }
 
@@ -616,6 +692,7 @@
     .amount-badge {
       font-weight: 700;
       color: var(--success);
+      white-space: nowrap;
     }
 
     .warn-note {
@@ -896,8 +973,28 @@
       }
 
       .main-area {
-        padding: 14px 14px 120px 14px;
+        padding: 12px 10px 120px 10px;
         overflow: visible;
+      }
+
+      th {
+        padding: 8px 5px;
+        font-size: 10px;
+      }
+
+      td {
+        padding: 7px 5px;
+        font-size: 12px;
+      }
+
+      .indented-cell {
+        padding-left: 5px !important;
+      }
+
+      .icon-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
       }
 
       .filters-grid,
@@ -972,6 +1069,8 @@
               <select id="sort-by">
                 <option value="id_asc">ID (Ascending)</option>
                 <option value="id_desc">ID (Descending)</option>
+                <option value="source_asc">Source (A - Z)</option>
+                <option value="source_desc">Source (Z - A)</option>
                 <option value="price_asc">Price (Low to High)</option>
                 <option value="price_desc">Price (High to Low)</option>
               </select>
@@ -980,16 +1079,22 @@
         </div>
       </div>
 
-      <p class="hint">Press and hold any source or item row to inspect/edit all fields · Use status buttons to advance status</p>
+      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Press and hold any row to inspect/edit</p>
 
       <div class="table-wrap">
         <table id="inventory-table">
+          <colgroup>
+            <col style="width: 52px;" />
+            <col style="width: 38%;" />
+            <col style="width: 44%; min-width: 108px;" />
+            <col style="width: 18%;" />
+          </colgroup>
           <thead>
             <tr>
-              <th style="width: 76px;"></th>
-              <th style="width: 240px;">NAME</th>
-              <th style="width: 115px;">PRICE</th>
-              <th style="width: 215px;">STATUS</th>
+              <th></th>
+              <th>NAME</th>
+              <th>STATUS</th>
+              <th>PRICE</th>
             </tr>
           </thead>
           <tbody id="inventory-tbody"></tbody>
@@ -1021,8 +1126,11 @@
           </div>
 
           <div class="form-row">
-            <label class="form-label" for="add-source">SOURCE</label>
-            <input id="add-source" type="text" list="source-datalist" placeholder="Type or select source (defaults to Not Assigned)" />
+            <label class="form-label" for="add-source-select">SOURCE</label>
+            <div class="source-field-group">
+              <select id="add-source-select"></select>
+              <input id="add-source" type="text" list="source-datalist" placeholder="Or type a new source name" />
+            </div>
             <label class="clear-toggle">
               <input id="clear-source" type="checkbox" />
               <span>Clear after submit</span>
@@ -1083,7 +1191,7 @@
         <form id="add-source-form" class="card add-card">
           <div class="form-row two-col">
             <label class="form-label required" for="src-name">NAME *</label>
-            <input id="src-name" type="text" placeholder="e.g. Estate Sale - Oak St" />
+            <input id="src-name" type="text" placeholder="e.g. Estate Sale" />
           </div>
 
           <div class="form-row two-col">
@@ -1131,16 +1239,22 @@
         <div id="settle-breakdown" class="settle-columns"></div>
       </div>
 
-      <p class="hint">Press and hold any source or item row to inspect/edit · Toggle checkboxes to include/exclude sold items</p>
+      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Toggle checkboxes to include/exclude sold items</p>
 
       <div class="table-wrap">
         <table id="settle-table">
+          <colgroup>
+            <col style="width: 52px;" />
+            <col style="width: 42%;" />
+            <col style="width: 20%;" />
+            <col style="width: 38%;" />
+          </colgroup>
           <thead>
             <tr>
-              <th style="width: 76px; text-align: center;">INCLUDE</th>
-              <th style="width: 240px;">NAME</th>
-              <th style="width: 115px;">PRICE</th>
-              <th style="width: 120px;">STATUS</th>
+              <th style="text-align: center;">IN</th>
+              <th>NAME</th>
+              <th>PRICE</th>
+              <th>STATUS</th>
             </tr>
           </thead>
           <tbody id="settle-tbody"></tbody>
@@ -1183,6 +1297,8 @@
               <select id="arch-sort-by">
                 <option value="id_asc">ID (Ascending)</option>
                 <option value="id_desc">ID (Descending)</option>
+                <option value="source_asc">Source (A - Z)</option>
+                <option value="source_desc">Source (Z - A)</option>
                 <option value="price_asc">Price (Low to High)</option>
                 <option value="price_desc">Price (High to Low)</option>
               </select>
@@ -1191,15 +1307,20 @@
         </div>
       </div>
 
-      <p class="hint">Press and hold any source or archived item row to inspect/edit.</p>
+      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Press and hold any row to inspect/edit.</p>
 
       <div class="table-wrap">
         <table id="archived-table">
+          <colgroup>
+            <col style="width: 48%;" />
+            <col style="width: 22%;" />
+            <col style="width: 30%;" />
+          </colgroup>
           <thead>
             <tr>
-              <th style="width: 250px;">NAME</th>
-              <th style="width: 120px;">PRICE</th>
-              <th style="width: 120px;">STATUS</th>
+              <th>NAME</th>
+              <th>PRICE</th>
+              <th>STATUS</th>
             </tr>
           </thead>
           <tbody id="archived-tbody"></tbody>
@@ -1239,13 +1360,13 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
-    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v2";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v5";
 
     const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
     const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
     const PLATFORMS = ["None", "Facebook", "Ebay", "Other"];
     const STATUSES = ["Not Listed", "Listed", "Pending", "Sold", "Archived"];
-    const UNASSIGNED_SOURCE = "Not Assigned";
+    const UNASSIGNED_LABEL = "Not Assigned";
     const LONG_PRESS_MS = 480;
 
     let state = {
@@ -1255,6 +1376,7 @@
     };
 
     const settleIncludedMap = new Map();
+    const collapsedGroupKeys = new Set();
     let modalConfirmCallback = null;
     let activeNetworkOps = 0;
 
@@ -1264,6 +1386,33 @@
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const raw = String(dateStr || "").trim();
+      if (!raw) return "";
+
+      const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+      if (isoMatch) {
+        return `${isoMatch[2]}/${isoMatch[3]}/${isoMatch[1]}`;
+      }
+
+      const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
+      if (slashMatch) {
+        const mm = String(slashMatch[1]).padStart(2, "0");
+        const dd = String(slashMatch[2]).padStart(2, "0");
+        return `${mm}/${dd}/${slashMatch[3]}`;
+      }
+
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+        const dd = String(parsed.getDate()).padStart(2, "0");
+        const yyyy = String(parsed.getFullYear());
+        return `${mm}/${dd}/${yyyy}`;
+      }
+
+      return raw;
     }
 
     function showLoading(message = "Syncing with Google Sheet...") {
@@ -1298,9 +1447,28 @@
       return JSON.parse(trimmed);
     }
 
-    function normalizeSourceName(rawSource) {
-      const trimmed = String(rawSource ?? "").trim();
-      return trimmed ? trimmed : UNASSIGNED_SOURCE;
+    function normalizeSourceId(val) {
+      if (val === null || val === undefined || val === "") return "";
+      const num = parseInt(val, 10);
+      return Number.isNaN(num) || num <= 0 ? "" : num;
+    }
+
+    function findSourceById(sourceId) {
+      const normId = normalizeSourceId(sourceId);
+      if (normId === "") return null;
+      return state.sources.find((s) => Number(s.id) === normId) || null;
+    }
+
+    function getSourceDisplayLabel(src) {
+      if (!src) return UNASSIGNED_LABEL;
+      const name = String(src.name || "").trim() || `Source #${src.id}`;
+      const formattedDate = formatDisplayDate(src.date);
+      return formattedDate ? `${name} (${formattedDate})` : name;
+    }
+
+    function getSourceGroupKey(sourceId) {
+      const normId = normalizeSourceId(sourceId);
+      return normId === "" ? "unassigned" : `src_${normId}`;
     }
 
     function normalizeItems(rawItems) {
@@ -1312,29 +1480,32 @@
           return {
             id: Number.isNaN(parsedId) ? 0 : parsedId,
             name: String(item.name ?? ""),
+            source_id: normalizeSourceId(item.source_id),
             description: String(item.description ?? ""),
             seller: String(item.seller || SELLERS[0]),
             platform: String(item.platform || PLATFORMS[0]),
             price: String(item.price ?? ""),
-            status: String(item.status || STATUSES[0]),
-            source: normalizeSourceName(item.source)
+            status: String(item.status || STATUSES[0])
           };
         });
     }
 
-    function normalizeSources(rawSources, items) {
+    function normalizeSources(rawSources) {
       const list = Array.isArray(rawSources) ? rawSources : [];
-      const seenNames = new Set();
+      const seenIds = new Set();
       const normalized = [];
 
       for (const src of list) {
         if (!src || typeof src !== "object") continue;
-        const name = normalizeSourceName(src.name);
-        if (name === UNASSIGNED_SOURCE || seenNames.has(name.toLowerCase())) continue;
-        seenNames.add(name.toLowerCase());
+        const name = String(src.name ?? "").trim();
+        if (!name || name === UNASSIGNED_LABEL) continue;
         const parsedId = parseInt(src.id, 10);
+        const id = Number.isNaN(parsedId) || parsedId <= 0 ? getNextId() : parsedId;
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+
         normalized.push({
-          id: Number.isNaN(parsedId) ? 0 : parsedId,
+          id,
           name,
           date: String(src.date || getTodayIsoDate()),
           cost: String(src.cost ?? "0"),
@@ -1343,58 +1514,51 @@
         });
       }
 
-      for (const item of items) {
-        const sName = normalizeSourceName(item.source);
-        if (sName !== UNASSIGNED_SOURCE && !seenNames.has(sName.toLowerCase())) {
-          seenNames.add(sName.toLowerCase());
-          normalized.push({
-            id: 0,
-            name: sName,
-            date: getTodayIsoDate(),
-            cost: "0",
-            buyer: SELLERS[0],
-            settled: false
-          });
-        }
-      }
-
       return normalized;
     }
 
-    function ensureSourceExists(sourceName, extraFields = {}) {
-      const cleanName = normalizeSourceName(sourceName);
-      if (cleanName === UNASSIGNED_SOURCE) return null;
+    function createOrUpdateSource({ id = null, name, date, cost = "0", buyer = SELLERS[0], settled = false }) {
+      const cleanName = String(name ?? "").trim();
+      if (!cleanName || cleanName === UNASSIGNED_LABEL) return null;
+      const cleanDate = String(date || "").trim() || getTodayIsoDate();
 
-      let existing = state.sources.find(
-        (s) => s.name.toLowerCase() === cleanName.toLowerCase()
-      );
-      if (!existing) {
-        existing = {
-          id: extraFields.id ?? getNextId(),
-          name: cleanName,
-          date: extraFields.date || getTodayIsoDate(),
-          cost: extraFields.cost !== undefined ? String(extraFields.cost) : "0",
-          buyer: extraFields.buyer || SELLERS[0],
-          settled: Boolean(extraFields.settled)
-        };
-        state.sources.push(existing);
-      } else {
-        if (extraFields.date !== undefined) existing.date = extraFields.date;
-        if (extraFields.cost !== undefined) existing.cost = String(extraFields.cost);
-        if (extraFields.buyer !== undefined) existing.buyer = extraFields.buyer;
-        if (extraFields.settled !== undefined) existing.settled = Boolean(extraFields.settled);
+      if (id !== null && id !== "") {
+        const existingById = findSourceById(id);
+        if (existingById) {
+          existingById.name = cleanName;
+          existingById.date = cleanDate;
+          existingById.cost = String(cost ?? "0");
+          existingById.buyer = buyer || SELLERS[0];
+          existingById.settled = Boolean(settled);
+          refreshSourceDatalist();
+          return existingById;
+        }
       }
-      refreshSourceDatalist();
-      return existing;
-    }
 
-    function refreshSourceDatalist() {
-      const dl = document.getElementById("source-datalist");
-      if (!dl) return;
-      const names = state.sources
-        .map((s) => s.name)
-        .filter((n) => n !== UNASSIGNED_SOURCE);
-      dl.innerHTML = names.map((n) => `<option value="${escapeHtmlAttr(n)}"></option>`).join("");
+      const existingSameNameAndDate = state.sources.find(
+        (s) => s.name.toLowerCase() === cleanName.toLowerCase() && String(s.date || "") === cleanDate
+      );
+      if (existingSameNameAndDate) {
+        existingSameNameAndDate.name = cleanName;
+        existingSameNameAndDate.date = cleanDate;
+        existingSameNameAndDate.cost = String(cost ?? "0");
+        existingSameNameAndDate.buyer = buyer || SELLERS[0];
+        existingSameNameAndDate.settled = Boolean(settled);
+        refreshSourceDatalist();
+        return existingSameNameAndDate;
+      }
+
+      const newSource = {
+        id: id !== null && id !== "" ? Number(id) : getNextId(),
+        name: cleanName,
+        date: cleanDate,
+        cost: String(cost ?? "0"),
+        buyer: buyer || SELLERS[0],
+        settled: Boolean(settled)
+      };
+      state.sources.push(newSource);
+      refreshSourceDatalist();
+      return newSource;
     }
 
     function escapeHtmlAttr(str) {
@@ -1403,6 +1567,52 @@
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    function refreshSourceDatalist() {
+      const dl = document.getElementById("source-datalist");
+      const sel = document.getElementById("add-source-select");
+
+      if (dl) {
+        const uniqueNames = Array.from(new Set(state.sources.map((s) => s.name)));
+        dl.innerHTML = uniqueNames.map((n) => `<option value="${escapeHtmlAttr(n)}"></option>`).join("");
+      }
+
+      if (sel) {
+        const prevVal = sel.value;
+        const options = [
+          { value: "", label: UNASSIGNED_LABEL },
+          ...state.sources.map((s) => ({
+            value: String(s.id),
+            label: getSourceDisplayLabel(s)
+          }))
+        ];
+        sel.innerHTML = options
+          .map((opt) => `<option value="${escapeHtmlAttr(opt.value)}">${escapeHtmlAttr(opt.label)}</option>`)
+          .join("");
+        sel.value = options.some((opt) => opt.value === prevVal) ? prevVal : "";
+      }
+    }
+
+    function resolveAddSourceId() {
+      const typedInput = document.getElementById("add-source");
+      const typed = typedInput ? typedInput.value.trim() : "";
+      if (typed && typed !== UNASSIGNED_LABEL) {
+        const matchingByName = state.sources.find(
+          (s) => s.name.toLowerCase() === typed.toLowerCase()
+        );
+        if (matchingByName) {
+          return matchingByName.id;
+        }
+        const created = createOrUpdateSource({
+          name: typed,
+          date: getTodayIsoDate()
+        });
+        return created ? created.id : "";
+      }
+
+      const sel = document.getElementById("add-source-select");
+      return normalizeSourceId(sel ? sel.value : "");
     }
 
     function saveLocalCache() {
@@ -1419,16 +1629,16 @@
       try {
         const raw = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || "null");
         if (!raw) return;
+        const sources = normalizeSources(raw.sources);
         const items = normalizeItems(raw.items || raw);
-        const sources = normalizeSources(raw.sources, items);
         const maxExisting = Math.max(
-          items.reduce((acc, it) => Math.max(acc, it.id), 0),
+          items.reduce((acc, it) => Math.max(acc, it.id, Number(it.source_id) || 0), 0),
           sources.reduce((acc, s) => Math.max(acc, s.id), 0)
         );
         const storedLast = parseInt(raw.last_id, 10);
         state.last_id = Math.max(Number.isNaN(storedLast) ? 0 : storedLast, maxExisting);
-        state.items = items;
         state.sources = sources;
+        state.items = items;
         refreshSourceDatalist();
       } catch (_) {}
     }
@@ -1470,16 +1680,16 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || "Failed to load sheet.");
         }
+        const sources = normalizeSources(data.sources);
         const items = normalizeItems(data.items);
-        const sources = normalizeSources(data.sources, items);
         const maxExisting = Math.max(
-          items.reduce((acc, it) => Math.max(acc, it.id), 0),
+          items.reduce((acc, it) => Math.max(acc, it.id, Number(it.source_id) || 0), 0),
           sources.reduce((acc, s) => Math.max(acc, s.id), 0)
         );
         const remoteLast = parseInt(data.last_id, 10);
         state.last_id = Math.max(Number.isNaN(remoteLast) ? 0 : remoteLast, maxExisting);
-        state.items = items;
         state.sources = sources;
+        state.items = items;
         saveLocalCache();
         setStatusBanner("Synced with Google Sheet");
       } catch (err) {
@@ -1494,7 +1704,7 @@
 
     async function persistToSheet() {
       const maxExisting = Math.max(
-        state.items.reduce((acc, it) => Math.max(acc, it.id), 0),
+        state.items.reduce((acc, it) => Math.max(acc, it.id, Number(it.source_id) || 0), 0),
         state.sources.reduce((acc, s) => Math.max(acc, s.id), 0)
       );
       state.last_id = Math.max(state.last_id, maxExisting);
@@ -1561,6 +1771,7 @@
       srcBuyer.innerHTML = SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
 
       document.getElementById("src-date").value = getTodayIsoDate();
+      refreshSourceDatalist();
     }
 
     function setupCollapsible(btnId, bodyId) {
@@ -1578,6 +1789,8 @@
     function sortLabelShort(sortBy) {
       switch (sortBy) {
         case "id_desc": return "ID ↓";
+        case "source_asc": return "Source ↑";
+        case "source_desc": return "Source ↓";
         case "price_asc": return "Price ↑";
         case "price_desc": return "Price ↓";
         default: return "ID ↑";
@@ -1644,36 +1857,79 @@
       });
     }
 
-    function groupItemsBySource(items, sortBy) {
+    function groupItemsBySource(items, sortBy = "id_asc") {
       const buckets = new Map();
+      const metaMap = new Map();
 
       for (const src of state.sources) {
-        const key = normalizeSourceName(src.name);
-        if (key !== UNASSIGNED_SOURCE && !buckets.has(key)) {
+        const key = getSourceGroupKey(src.id);
+        if (!buckets.has(key)) {
           buckets.set(key, []);
+          metaMap.set(key, {
+            groupKey: key,
+            sourceId: src.id,
+            sourceName: src.name,
+            sourceDate: src.date || "",
+            sourceRecord: src
+          });
         }
       }
 
       for (const item of items) {
-        const key = normalizeSourceName(item.source);
+        const normSourceId = normalizeSourceId(item.source_id);
+        const key = getSourceGroupKey(normSourceId);
         if (!buckets.has(key)) {
           buckets.set(key, []);
+          const rec = findSourceById(normSourceId);
+          metaMap.set(key, {
+            groupKey: key,
+            sourceId: normSourceId,
+            sourceName: rec ? rec.name : (normSourceId === "" ? UNASSIGNED_LABEL : `Source #${normSourceId}`),
+            sourceDate: rec ? (rec.date || "") : "",
+            sourceRecord: rec
+          });
         }
         buckets.get(key).push(item);
       }
 
-      const orderedGroupNames = [];
-      for (const key of buckets.keys()) {
-        if (key !== UNASSIGNED_SOURCE) orderedGroupNames.push(key);
-      }
-      if (buckets.has(UNASSIGNED_SOURCE)) {
-        orderedGroupNames.push(UNASSIGNED_SOURCE);
+      const unassignedKey = getSourceGroupKey("");
+      let assignedKeys = Array.from(buckets.keys()).filter((k) => k !== unassignedKey);
+
+      if (sortBy === "source_asc" || sortBy === "source_desc") {
+        const dir = sortBy === "source_asc" ? 1 : -1;
+        assignedKeys.sort((keyA, keyB) => {
+          const metaA = metaMap.get(keyA);
+          const metaB = metaMap.get(keyB);
+          const labelA = `${metaA ? metaA.sourceName : ""} ${metaA ? metaA.sourceDate : ""}`.trim().toLowerCase();
+          const labelB = `${metaB ? metaB.sourceName : ""} ${metaB ? metaB.sourceDate : ""}`.trim().toLowerCase();
+          const cmp = labelA.localeCompare(labelB);
+          if (cmp !== 0) return cmp * dir;
+          return ((metaA ? metaA.sourceId : 0) - (metaB ? metaB.sourceId : 0)) * dir;
+        });
       }
 
-      return orderedGroupNames.map((sourceName) => ({
-        sourceName,
-        items: sortItems(buckets.get(sourceName) || [], sortBy)
-      }));
+      const orderedKeys = [...assignedKeys];
+      if (buckets.has(unassignedKey)) {
+        orderedKeys.push(unassignedKey);
+      }
+
+      return orderedKeys.map((key) => {
+        const meta = metaMap.get(key) || {
+          groupKey: key,
+          sourceId: "",
+          sourceName: UNASSIGNED_LABEL,
+          sourceDate: "",
+          sourceRecord: null
+        };
+        return {
+          groupKey: meta.groupKey,
+          sourceId: meta.sourceId,
+          sourceName: meta.sourceName,
+          sourceDate: meta.sourceDate,
+          sourceRecord: meta.sourceRecord,
+          items: sortItems(buckets.get(key) || [], sortBy)
+        };
+      });
     }
 
     function attachLongPress(element, onLongPress) {
@@ -1716,31 +1972,79 @@
       });
     }
 
-    function createSourceRow(sourceName, colSpan) {
+    function createSourceRow(grp, colSpan, itemRowsInGroup = []) {
       const tr = document.createElement("tr");
       tr.className = "source-row";
 
       const td = document.createElement("td");
       td.colSpan = colSpan;
-      td.textContent = normalizeSourceName(sourceName);
+
+      const inner = document.createElement("div");
+      inner.className = "source-header-inner";
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "source-title-wrap";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "source-name-text";
+      nameSpan.textContent = grp.sourceName;
+      titleWrap.appendChild(nameSpan);
+
+      const formattedDate = grp.sourceId !== "" ? formatDisplayDate(grp.sourceDate) : "";
+      if (formattedDate) {
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "source-date-text";
+        dateSpan.textContent = `(${formattedDate})`;
+        titleWrap.appendChild(dateSpan);
+      }
+
+      inner.appendChild(titleWrap);
+
+      const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "source-toggle-btn";
+      toggleBtn.textContent = isCollapsed ? "▸" : "▾";
+      toggleBtn.title = isCollapsed ? "Expand source group" : "Collapse source group";
+      toggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nowCollapsed = !collapsedGroupKeys.has(grp.groupKey);
+        if (nowCollapsed) {
+          collapsedGroupKeys.add(grp.groupKey);
+        } else {
+          collapsedGroupKeys.delete(grp.groupKey);
+        }
+        toggleBtn.textContent = nowCollapsed ? "▸" : "▾";
+        toggleBtn.title = nowCollapsed ? "Expand source group" : "Collapse source group";
+        toggleBtn.setAttribute("aria-expanded", String(!nowCollapsed));
+        for (const r of itemRowsInGroup) {
+          r.classList.toggle("collapsed-group", nowCollapsed);
+        }
+      });
+
+      inner.appendChild(toggleBtn);
+      td.appendChild(inner);
       tr.appendChild(td);
 
-      if (normalizeSourceName(sourceName) !== UNASSIGNED_SOURCE) {
-        const srcRecord = ensureSourceExists(sourceName);
-        attachLongPress(tr, () => openSourceInspectModal(srcRecord));
+      if (grp.sourceId !== "") {
+        const srcRecord = grp.sourceRecord || findSourceById(grp.sourceId);
+        if (srcRecord) {
+          attachLongPress(tr, () => openSourceInspectModal(srcRecord));
+        }
       }
 
       return tr;
     }
 
-    function createStatusCellContent(item) {
-      const wrap = document.createElement("div");
-      wrap.className = "status-cell-wrap";
+    function createStatusCellStack(item) {
+      const stack = document.createElement("div");
+      stack.className = "status-cell-stack";
 
       const label = document.createElement("span");
       label.className = "status-label";
       label.textContent = item.status;
-      wrap.appendChild(label);
+      stack.appendChild(label);
 
       const group = document.createElement("div");
       group.className = "status-action-group";
@@ -1770,9 +2074,9 @@
       }
 
       if (group.children.length > 0) {
-        wrap.appendChild(group);
+        stack.appendChild(group);
       }
-      return wrap;
+      return stack;
     }
 
     function getFilteredViewItems() {
@@ -1799,11 +2103,14 @@
       const groups = groupItemsBySource(getFilteredViewItems(), sortBy);
 
       for (const grp of groups) {
-        tbody.appendChild(createSourceRow(grp.sourceName, 4));
+        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+        const childRows = [];
+        const sourceRowEl = createSourceRow(grp, 4, childRows);
+        tbody.appendChild(sourceRowEl);
 
         for (const item of grp.items) {
           const tr = document.createElement("tr");
-          tr.className = `item-row ${statusRowClass(item.status)}`;
+          tr.className = `item-row ${statusRowClass(item.status)}${isCollapsed ? " collapsed-group" : ""}`;
           attachLongPress(tr, () => openItemInspectModal(item));
 
           const tdAct = document.createElement("td");
@@ -1841,12 +2148,12 @@
             const copy = {
               id: getNextId(),
               name: item.name,
+              source_id: normalizeSourceId(item.source_id),
               description: item.description,
               seller: item.seller,
               platform: item.platform,
               price: item.price,
-              status: item.status,
-              source: normalizeSourceName(item.source)
+              status: item.status
             };
             state.items.push(copy);
             renderAllTabs();
@@ -1860,24 +2167,24 @@
 
           const tdName = document.createElement("td");
           const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-text";
+          nameDiv.className = "cell-name";
           nameDiv.textContent = String(item.name ?? "");
-          nameDiv.title = String(item.name ?? "");
           tdName.appendChild(nameDiv);
           tr.appendChild(tdName);
 
+          const tdStatus = document.createElement("td");
+          tdStatus.appendChild(createStatusCellStack(item));
+          tr.appendChild(tdStatus);
+
           const tdPrice = document.createElement("td");
           const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-text";
+          priceDiv.className = "cell-price";
           priceDiv.textContent = String(item.price ?? "");
           priceDiv.title = String(item.price ?? "");
           tdPrice.appendChild(priceDiv);
           tr.appendChild(tdPrice);
 
-          const tdStatus = document.createElement("td");
-          tdStatus.appendChild(createStatusCellContent(item));
-          tr.appendChild(tdStatus);
-
+          childRows.push(tr);
           tbody.appendChild(tr);
         }
       }
@@ -2056,9 +2363,11 @@
           ? `<span class="settled-icon-settled" title="Settled">✓</span>`
           : `<span class="settled-icon-unsettled" title="Unsettled">✕</span>`;
         const buyerLabel = VALID_SELLERS.includes(src.buyer) ? src.buyer : "Unassigned";
+        const formattedDate = formatDisplayDate(src.date);
+        const dateSuffix = formattedDate ? ` · ${escapeHtmlAttr(formattedDate)}` : "";
         return `
           <li>
-            <span>${iconHtml} <strong>${escapeHtmlAttr(src.name)}</strong> (${escapeHtmlAttr(buyerLabel)})</span>
+            <span>${iconHtml} <strong>${escapeHtmlAttr(src.name)}</strong>${dateSuffix} (${escapeHtmlAttr(buyerLabel)})</span>
             <span class="amount-badge">${formatCurrency(parsePrice(src.cost))}</span>
           </li>
         `;
@@ -2104,12 +2413,14 @@
 
       const groups = groupItemsBySource(soldItems, "id_asc");
       for (const grp of groups) {
-        tbody.appendChild(createSourceRow(grp.sourceName, 4));
+        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+        const childRows = [];
+        tbody.appendChild(createSourceRow(grp, 4, childRows));
 
         for (const item of grp.items) {
           const isIncluded = settleIncludedMap.get(item.id) !== false;
           const tr = document.createElement("tr");
-          tr.className = `item-row status-sold${isIncluded ? "" : " row-excluded"}`;
+          tr.className = `item-row status-sold${isIncluded ? "" : " row-excluded"}${isCollapsed ? " collapsed-group" : ""}`;
           attachLongPress(tr, () => openItemInspectModal(item));
 
           const tdCheck = document.createElement("td");
@@ -2129,15 +2440,14 @@
 
           const tdName = document.createElement("td");
           const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-text";
+          nameDiv.className = "cell-name";
           nameDiv.textContent = String(item.name ?? "");
-          nameDiv.title = String(item.name ?? "");
           tdName.appendChild(nameDiv);
           tr.appendChild(tdName);
 
           const tdPrice = document.createElement("td");
           const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-text";
+          priceDiv.className = "cell-price";
           priceDiv.textContent = String(item.price ?? "");
           priceDiv.title = String(item.price ?? "");
           tdPrice.appendChild(priceDiv);
@@ -2145,12 +2455,12 @@
 
           const tdStatus = document.createElement("td");
           const statusDiv = document.createElement("div");
-          statusDiv.className = "cell-text";
+          statusDiv.className = "status-label";
           statusDiv.textContent = String(item.status ?? "");
-          statusDiv.title = String(item.status ?? "");
           tdStatus.appendChild(statusDiv);
           tr.appendChild(tdStatus);
 
+          childRows.push(tr);
           tbody.appendChild(tr);
         }
       }
@@ -2177,25 +2487,26 @@
 
       const groups = groupItemsBySource(filteredArchived, sortBy);
       for (const grp of groups) {
-        tbody.appendChild(createSourceRow(grp.sourceName, 3));
+        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+        const childRows = [];
+        tbody.appendChild(createSourceRow(grp, 3, childRows));
 
         for (const item of grp.items) {
           const tr = document.createElement("tr");
-          tr.className = "item-row status-archived";
+          tr.className = `item-row status-archived${isCollapsed ? " collapsed-group" : ""}`;
           attachLongPress(tr, () => openItemInspectModal(item));
 
           const tdName = document.createElement("td");
           tdName.className = "indented-cell";
           const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-text";
+          nameDiv.className = "cell-name";
           nameDiv.textContent = String(item.name ?? "");
-          nameDiv.title = String(item.name ?? "");
           tdName.appendChild(nameDiv);
           tr.appendChild(tdName);
 
           const tdPrice = document.createElement("td");
           const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-text";
+          priceDiv.className = "cell-price";
           priceDiv.textContent = String(item.price ?? "");
           priceDiv.title = String(item.price ?? "");
           tdPrice.appendChild(priceDiv);
@@ -2203,12 +2514,12 @@
 
           const tdStatus = document.createElement("td");
           const statusDiv = document.createElement("div");
-          statusDiv.className = "cell-text";
+          statusDiv.className = "status-label";
           statusDiv.textContent = String(item.status ?? "");
-          statusDiv.title = String(item.status ?? "");
           tdStatus.appendChild(statusDiv);
           tr.appendChild(tdStatus);
 
+          childRows.push(tr);
           tbody.appendChild(tr);
         }
       }
@@ -2226,14 +2537,25 @@
       const form = document.getElementById("inspect-form");
       document.getElementById("inspect-title").textContent = `Inspect Item #${item.id}`;
 
+      const sourceOptions = [
+        { value: "", label: UNASSIGNED_LABEL },
+        ...state.sources.map((s) => ({
+          value: String(s.id),
+          label: getSourceDisplayLabel(s)
+        }))
+      ];
+      const currentSourceIdStr = String(normalizeSourceId(item.source_id));
+
       form.innerHTML = `
         <div class="inspect-field">
           <label for="insp-item-name">NAME</label>
           <input id="insp-item-name" type="text" value="${escapeHtmlAttr(item.name)}" />
         </div>
         <div class="inspect-field">
-          <label for="insp-item-source">SOURCE</label>
-          <input id="insp-item-source" type="text" list="source-datalist" value="${escapeHtmlAttr(normalizeSourceName(item.source))}" />
+          <label for="insp-item-source-select">SOURCE</label>
+          <select id="insp-item-source-select">
+            ${sourceOptions.map((opt) => `<option value="${escapeHtmlAttr(opt.value)}" ${currentSourceIdStr === opt.value ? "selected" : ""}>${escapeHtmlAttr(opt.label)}</option>`).join("")}
+          </select>
         </div>
         <div class="inspect-field">
           <label for="insp-item-desc">DESCRIPTION</label>
@@ -2276,11 +2598,10 @@
           alert("NAME cannot be empty.");
           return;
         }
-        const nextSource = normalizeSourceName(document.getElementById("insp-item-source").value);
-        ensureSourceExists(nextSource);
+        const selectedSourceId = normalizeSourceId(document.getElementById("insp-item-source-select").value);
 
         item.name = nextName;
-        item.source = nextSource;
+        item.source_id = selectedSourceId;
         item.description = document.getElementById("insp-item-desc").value.trim();
         item.seller = document.getElementById("insp-item-seller").value;
         item.platform = document.getElementById("insp-item-platform").value;
@@ -2301,7 +2622,7 @@
         ? `<span class="settled-icon-settled">✓ Settled</span>`
         : `<span class="settled-icon-unsettled">✕ Unsettled</span>`;
 
-      document.getElementById("inspect-title").innerHTML = `Inspect Source ${statusBadge}`;
+      document.getElementById("inspect-title").innerHTML = `Inspect Source #${srcRecord.id} ${statusBadge}`;
 
       form.innerHTML = `
         <div class="inspect-field">
@@ -2336,34 +2657,27 @@
 
       form.onsubmit = async (e) => {
         e.preventDefault();
-        const oldName = srcRecord.name;
-        const nextName = normalizeSourceName(document.getElementById("insp-src-name").value);
-        if (nextName === UNASSIGNED_SOURCE) {
-          alert(`Source name cannot be "${UNASSIGNED_SOURCE}".`);
+        const nextName = document.getElementById("insp-src-name").value.trim();
+        const nextDate = document.getElementById("insp-src-date").value || getTodayIsoDate();
+
+        if (!nextName || nextName === UNASSIGNED_LABEL) {
+          alert(`Source name cannot be empty or "${UNASSIGNED_LABEL}".`);
           return;
         }
 
         const duplicate = state.sources.find(
-          (s) => s !== srcRecord && s.name.toLowerCase() === nextName.toLowerCase()
+          (s) => s !== srcRecord && s.name.toLowerCase() === nextName.toLowerCase() && String(s.date || "") === nextDate
         );
         if (duplicate) {
-          alert(`A source named "${nextName}" already exists.`);
+          alert(`A source named "${nextName}" on ${formatDisplayDate(nextDate)} already exists.`);
           return;
         }
 
         srcRecord.name = nextName;
-        srcRecord.date = document.getElementById("insp-src-date").value || getTodayIsoDate();
+        srcRecord.date = nextDate;
         srcRecord.cost = document.getElementById("insp-src-cost").value.trim() || "0";
         srcRecord.buyer = document.getElementById("insp-src-buyer").value;
         srcRecord.settled = document.getElementById("insp-src-settled").checked;
-
-        if (oldName !== nextName) {
-          for (const item of state.items) {
-            if (normalizeSourceName(item.source).toLowerCase() === oldName.toLowerCase()) {
-              item.source = nextName;
-            }
-          }
-        }
 
         closeInspectModal();
         renderAllTabs();
@@ -2433,8 +2747,12 @@
         btnSource.setAttribute("aria-selected", String(!isItem));
         panelItem.classList.toggle("hidden", !isItem);
         panelSource.classList.toggle("hidden", isItem);
-        if (!isItem && !document.getElementById("src-date").value) {
-          document.getElementById("src-date").value = getTodayIsoDate();
+        if (!isItem) {
+          if (!document.getElementById("src-date").value) {
+            document.getElementById("src-date").value = getTodayIsoDate();
+          }
+        } else {
+          refreshSourceDatalist();
         }
       };
 
@@ -2444,6 +2762,7 @@
 
     function setupAddForms() {
       const nameInput = document.getElementById("add-name");
+      const sourceSelect = document.getElementById("add-source-select");
       const sourceInput = document.getElementById("add-source");
       const descInput = document.getElementById("add-description");
       const sellerSelect = document.getElementById("add-seller");
@@ -2452,6 +2771,18 @@
       const statusSelect = document.getElementById("add-status");
       const submitBtn = document.getElementById("btn-submit");
       const form = document.getElementById("add-form");
+
+      sourceInput.addEventListener("input", () => {
+        if (sourceInput.value.trim()) {
+          sourceSelect.value = "";
+        }
+      });
+
+      sourceSelect.addEventListener("change", () => {
+        if (sourceSelect.value !== "") {
+          sourceInput.value = "";
+        }
+      });
 
       const updateItemSubmitState = () => {
         const hasName = nameInput.value.trim().length > 0;
@@ -2467,13 +2798,12 @@
         const nameVal = nameInput.value.trim();
         if (!nameVal) return;
 
-        const chosenSource = normalizeSourceName(sourceInput.value);
-        ensureSourceExists(chosenSource);
+        const chosenSourceId = resolveAddSourceId();
 
         const newItem = {
           id: getNextId(),
           name: nameVal,
-          source: chosenSource,
+          source_id: chosenSourceId,
           description: descInput.value.trim(),
           seller: sellerSelect.value,
           platform: platformSelect.value,
@@ -2484,7 +2814,10 @@
         state.items.push(newItem);
 
         if (document.getElementById("clear-name").checked) nameInput.value = "";
-        if (document.getElementById("clear-source").checked) sourceInput.value = "";
+        if (document.getElementById("clear-source").checked) {
+          sourceInput.value = "";
+          sourceSelect.value = "";
+        }
         if (document.getElementById("clear-description").checked) descInput.value = "";
         if (document.getElementById("clear-seller").checked) sellerSelect.value = SELLERS[0];
         if (document.getElementById("clear-platform").checked) platformSelect.value = PLATFORMS[0];
@@ -2505,7 +2838,7 @@
 
       const updateSourceSubmitState = () => {
         const raw = srcNameInput.value.trim();
-        const valid = raw.length > 0 && raw !== UNASSIGNED_SOURCE;
+        const valid = raw.length > 0 && raw !== UNASSIGNED_LABEL;
         srcSubmitBtn.disabled = !valid;
         srcSubmitBtn.classList.toggle("enabled", valid);
       };
@@ -2516,28 +2849,21 @@
       srcForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const rawName = srcNameInput.value.trim();
-        if (!rawName || rawName === UNASSIGNED_SOURCE) return;
+        if (!rawName || rawName === UNASSIGNED_LABEL) return;
 
-        const cleanName = normalizeSourceName(rawName);
+        const dateVal = srcDateInput.value || getTodayIsoDate();
         const existing = state.sources.find(
-          (s) => s.name.toLowerCase() === cleanName.toLowerCase()
+          (s) => s.name.toLowerCase() === rawName.toLowerCase() && String(s.date || "") === dateVal
         );
 
-        if (existing) {
-          existing.date = srcDateInput.value || getTodayIsoDate();
-          existing.cost = srcCostInput.value.trim() || "0";
-          existing.buyer = srcBuyerSelect.value;
-          existing.settled = false;
-        } else {
-          state.sources.push({
-            id: getNextId(),
-            name: cleanName,
-            date: srcDateInput.value || getTodayIsoDate(),
-            cost: srcCostInput.value.trim() || "0",
-            buyer: srcBuyerSelect.value,
-            settled: false
-          });
-        }
+        const savedSource = createOrUpdateSource({
+          id: existing ? existing.id : null,
+          name: rawName,
+          date: dateVal,
+          cost: srcCostInput.value.trim() || "0",
+          buyer: srcBuyerSelect.value,
+          settled: false
+        });
 
         srcNameInput.value = "";
         srcDateInput.value = getTodayIsoDate();
@@ -2546,6 +2872,9 @@
         updateSourceSubmitState();
 
         renderAllTabs();
+        if (sourceSelect && savedSource) {
+          sourceSelect.value = String(savedSource.id);
+        }
         await persistToSheet();
       });
     }
