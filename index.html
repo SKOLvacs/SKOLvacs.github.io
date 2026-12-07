@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Sales Manager - Inventory Tool</title>
+  <style>
+    :root {
+      --bg-app: #12151c;
+      --bg-sidebar: #181c26;
+      --bg-surface: #1e2430;
+      --bg-input: #252c3b;
+      --bg-hover: #2a3242;
+      --bg-selected: #2563eb;
+      --border-subtle: #30384b;
+      --row-divider: #3b465e;
+      --fg-primary: #f1f5f9;
+      --fg-secondary: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --disabled-bg: #283040;
+      --disabled-fg: #64748b;
+
+      --status-not-listed: #161920;
+      --status-listed: #262e3d;
+      --status-pending: #332d19;
+      --status-sold: #172c24;
+      --status-archived: #1b1d28;
+      --source-row-bg: #222938;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--fg-primary);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--fg-primary);
+      display: flex;
+      flex-direction: row;
+      overflow-x: hidden;
+      overflow-y: visible;
+      touch-action: pan-y;
+    }
+
+    .sidebar {
+      width: 210px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 22px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .nav-group {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fg-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--fg-primary);
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .main-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 24px 24px 104px 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .tab-section {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .tab-section.hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      margin-left: auto;
+      margin-right: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 9px 16px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-sync {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-sync:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-settle {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-settle:hover:not(:disabled) {
+      background-color: var(--success-hover);
+    }
+
+    .btn-settle:disabled {
+      background-color: var(--disabled-bg);
+      color: var(--disabled-fg);
+      cursor: not-allowed;
+    }
+
+    /* Sub-tabs inside ADD */
+    .subtab-bar {
+      display: inline-flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      width: fit-content;
+    }
+
+    .subtab-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: transparent;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .subtab-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--fg-primary);
+    }
+
+    .subtab-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .subtab-panel.hidden {
+      display: none;
+    }
+
+    /* Collapsible Filter Panel */
+    .filter-collapsible {
+      margin-bottom: 12px;
+    }
+
+    .filter-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-surface);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-toggle-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .filter-toggle-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-secondary);
+      margin-left: auto;
+      margin-right: 6px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .filter-chevron {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      transition: transform 0.15s ease;
+    }
+
+    .filter-toggle-btn[aria-expanded="true"] .filter-chevron {
+      transform: rotate(180deg);
+    }
+
+    .filter-body {
+      margin-top: 8px;
+    }
+
+    .filter-body.collapsed {
+      display: none;
+    }
+
+    /* Controls Card */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .filters-grid.three-col {
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    select,
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* Table */
+    .table-wrap {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--row-divider);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tr.source-row {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    tr.source-row td {
+      background-color: var(--source-row-bg);
+      color: var(--fg-primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 12px;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    tr.source-row:hover td {
+      background-color: var(--bg-hover);
+    }
+
+    tr.item-row {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    tr.status-not-listed td { background-color: var(--status-not-listed); }
+    tr.status-listed td { background-color: var(--status-listed); }
+    tr.status-pending td { background-color: var(--status-pending); }
+    tr.status-sold td { background-color: var(--status-sold); }
+    tr.status-archived td { background-color: var(--status-archived); }
+    tr.row-excluded td { opacity: 0.45; }
+
+    tr.item-row:hover td {
+      filter: brightness(1.12);
+    }
+
+    .indented-cell {
+      padding-left: 26px !important;
+    }
+
+    .cell-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 4px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      color: var(--fg-secondary);
+      border: none;
+      border-radius: 4px;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn.delete:hover {
+      background-color: var(--bg-input);
+      color: var(--danger);
+    }
+
+    .icon-btn.dup:hover {
+      background-color: var(--bg-input);
+      color: var(--accent);
+    }
+
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Status Action Buttons */
+    .status-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-label {
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .status-action-btn {
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .status-action-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .status-action-btn.sold-btn:hover {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .settle-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Settled Status Icons */
+    .settled-icon-unsettled {
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .settled-icon-settled {
+      color: var(--success);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Settle Summary Panel */
+    .settle-summary-card {
+      margin-bottom: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settle-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .settle-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--fg-primary);
+    }
+
+    .settle-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .settle-panel {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .settle-panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .settle-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .settle-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .settle-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .amount-badge {
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .warn-note {
+      font-size: 12px;
+      color: var(--warning);
+      background-color: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+
+    /* Add Form */
+    .add-card {
+      max-width: 780px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-row.two-col {
+      grid-template-columns: 150px 1fr;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+    }
+
+    .form-label.required {
+      color: var(--fg-primary);
+    }
+
+    .clear-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .clear-toggle input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      margin-top: 10px;
+      padding: 12px 24px;
+      font-size: 14px;
+      background-color: var(--disabled-bg);
+      color: var(--disabled-fg);
+    }
+
+    .submit-btn.enabled {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+    }
+
+    .submit-btn.enabled:hover {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .submit-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    /* Dark Confirmation Modal & Inspect Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 22px;
+    }
+
+    .inspect-box {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .inspect-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .inspect-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .inspect-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .inspect-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .inspect-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .inspect-checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 13px;
+      color: var(--fg-secondary);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+    }
+
+    .btn-cancel:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger-hover);
+    }
+
+    /* Blocking Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(12, 15, 22, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .loading-overlay.open {
+      display: flex;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border-subtle);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fg-primary);
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body {
+        flex-direction: column;
+        height: auto;
+        min-height: 100%;
+        overflow-y: visible;
+        overflow-x: hidden;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .brand {
+        padding: 10px 16px;
+        text-align: left;
+      }
+
+      .nav-group {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .nav-btn {
+        text-align: center;
+        padding: 10px 6px;
+        font-size: 12px;
+      }
+
+      .main-area {
+        padding: 14px 14px 120px 14px;
+        overflow: visible;
+      }
+
+      .filters-grid,
+      .filters-grid.three-col {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .form-row,
+      .form-row.two-col {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .filters-grid,
+      .filters-grid.three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">SALES MANAGER</div>
+    <nav class="nav-group">
+      <button id="nav-view" class="nav-btn active" type="button">VIEW</button>
+      <button id="nav-add" class="nav-btn" type="button">ADD</button>
+      <button id="nav-settle" class="nav-btn" type="button">SETTLE</button>
+      <button id="nav-archived" class="nav-btn" type="button">ARCHIVED</button>
+    </nav>
+  </aside>
+
+  <main id="main-area" class="main-area">
+    <!-- VIEW TAB -->
+    <section id="tab-view" class="tab-section">
+      <div class="top-bar">
+        <h1>Inventory</h1>
+        <span id="sync-status" class="status-banner">Ready</span>
+        <button id="btn-sync" class="btn btn-sync" type="button" title="Reload latest rows from Google Sheet">↻ Sync Sheet</button>
+      </div>
+
+      <div class="filter-collapsible">
+        <button
+          id="toggle-view-filters"
+          class="filter-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="view-filter-body"
+        >
+          <span>FILTERS &amp; SORT</span>
+          <span id="view-filter-summary" class="filter-toggle-meta">All active · ID ↑</span>
+          <span class="filter-chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="view-filter-body" class="card filter-body collapsed">
+          <div class="filters-grid">
+            <div class="filter-field">
+              <label for="filter-seller">SELLER</label>
+              <select id="filter-seller"></select>
+            </div>
+            <div class="filter-field">
+              <label for="filter-platform">PLATFORM</label>
+              <select id="filter-platform"></select>
+            </div>
+            <div class="filter-field">
+              <label for="filter-status">STATUS</label>
+              <select id="filter-status"></select>
+            </div>
+            <div class="filter-field">
+              <label for="sort-by">SORT BY</label>
+              <select id="sort-by">
+                <option value="id_asc">ID (Ascending)</option>
+                <option value="id_desc">ID (Descending)</option>
+                <option value="price_asc">Price (Low to High)</option>
+                <option value="price_desc">Price (High to Low)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Press and hold any source or item row to inspect/edit all fields · Use status buttons to advance status</p>
+
+      <div class="table-wrap">
+        <table id="inventory-table">
+          <thead>
+            <tr>
+              <th style="width: 76px;"></th>
+              <th style="width: 240px;">NAME</th>
+              <th style="width: 115px;">PRICE</th>
+              <th style="width: 215px;">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADD TAB -->
+    <section id="tab-add" class="tab-section hidden">
+      <div class="top-bar">
+        <h1>Add</h1>
+      </div>
+
+      <div class="subtab-bar" role="tablist" aria-label="Add record type">
+        <button id="subtab-btn-item" class="subtab-btn active" type="button" role="tab" aria-selected="true">ITEM</button>
+        <button id="subtab-btn-source" class="subtab-btn" type="button" role="tab" aria-selected="false">SOURCE</button>
+      </div>
+
+      <!-- ITEM SUB-TAB -->
+      <div id="subtab-panel-item" class="subtab-panel">
+        <form id="add-form" class="card add-card">
+          <div class="form-row">
+            <label class="form-label required" for="add-name">NAME *</label>
+            <input id="add-name" type="text" placeholder="Enter item name" />
+            <label class="clear-toggle">
+              <input id="clear-name" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-source">SOURCE</label>
+            <input id="add-source" type="text" list="source-datalist" placeholder="Type or select source (defaults to Not Assigned)" />
+            <label class="clear-toggle">
+              <input id="clear-source" type="checkbox" />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-description">DESCRIPTION</label>
+            <input id="add-description" type="text" placeholder="Optional details or notes" />
+            <label class="clear-toggle">
+              <input id="clear-description" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-seller">SELLER</label>
+            <select id="add-seller"></select>
+            <label class="clear-toggle">
+              <input id="clear-seller" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-platform">PLATFORM</label>
+            <select id="add-platform"></select>
+            <label class="clear-toggle">
+              <input id="clear-platform" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-price">PRICE</label>
+            <input id="add-price" type="text" placeholder="e.g. $45.00 or 45" />
+            <label class="clear-toggle">
+              <input id="clear-price" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="add-status">STATUS</label>
+            <select id="add-status"></select>
+            <label class="clear-toggle">
+              <input id="clear-status" type="checkbox" checked />
+              <span>Clear after submit</span>
+            </label>
+          </div>
+
+          <button id="btn-submit" class="btn submit-btn" type="submit" disabled>Submit Item</button>
+        </form>
+      </div>
+
+      <!-- SOURCE SUB-TAB -->
+      <div id="subtab-panel-source" class="subtab-panel hidden">
+        <form id="add-source-form" class="card add-card">
+          <div class="form-row two-col">
+            <label class="form-label required" for="src-name">NAME *</label>
+            <input id="src-name" type="text" placeholder="e.g. Estate Sale - Oak St" />
+          </div>
+
+          <div class="form-row two-col">
+            <label class="form-label" for="src-date">DATE</label>
+            <input id="src-date" type="date" />
+          </div>
+
+          <div class="form-row two-col">
+            <label class="form-label" for="src-cost">COST</label>
+            <input id="src-cost" type="text" placeholder="e.g. $120 or 120" />
+          </div>
+
+          <div class="form-row two-col">
+            <label class="form-label" for="src-buyer">BUYER</label>
+            <select id="src-buyer"></select>
+          </div>
+
+          <button id="btn-submit-source" class="btn submit-btn" type="submit" disabled>Submit Source</button>
+        </form>
+      </div>
+
+      <datalist id="source-datalist"></datalist>
+    </section>
+
+    <!-- SETTLE TAB -->
+    <section id="tab-settle" class="tab-section hidden">
+      <div class="top-bar">
+        <h1>Settle Sold Items</h1>
+        <button id="btn-sync-settle" class="btn btn-sync" type="button" title="Reload latest rows from Google Sheet">↻ Sync Sheet</button>
+      </div>
+
+      <div class="card settle-summary-card">
+        <div class="settle-header-row">
+          <div>
+            <strong>Settlement Balance</strong>
+            <div style="font-size: 12px; color: var(--fg-secondary); margin-top: 2px;">
+              Total sales first pay back unsettled source costs to buyers (marking those sources settled); remaining profit splits 50% to seller and 50% (rounded to nearest whole dollar divisible by 2 other members) equally.
+            </div>
+          </div>
+          <button id="btn-all-settled" class="btn btn-settle" type="button">All Settled</button>
+        </div>
+
+        <div id="settle-kpis" class="settle-kpis"></div>
+        <div id="settle-warning" class="warn-note" style="display: none;"></div>
+        <div id="settle-breakdown" class="settle-columns"></div>
+      </div>
+
+      <p class="hint">Press and hold any source or item row to inspect/edit · Toggle checkboxes to include/exclude sold items</p>
+
+      <div class="table-wrap">
+        <table id="settle-table">
+          <thead>
+            <tr>
+              <th style="width: 76px; text-align: center;">INCLUDE</th>
+              <th style="width: 240px;">NAME</th>
+              <th style="width: 115px;">PRICE</th>
+              <th style="width: 120px;">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="settle-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ARCHIVED TAB -->
+    <section id="tab-archived" class="tab-section hidden">
+      <div class="top-bar">
+        <h1>Archived Inventory</h1>
+        <button id="btn-sync-archived" class="btn btn-sync" type="button" title="Reload latest rows from Google Sheet">↻ Sync Sheet</button>
+      </div>
+
+      <div class="filter-collapsible">
+        <button
+          id="toggle-arch-filters"
+          class="filter-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="arch-filter-body"
+        >
+          <span>FILTERS &amp; SORT</span>
+          <span id="arch-filter-summary" class="filter-toggle-meta">All archived · ID ↑</span>
+          <span class="filter-chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="arch-filter-body" class="card filter-body collapsed">
+          <div class="filters-grid three-col">
+            <div class="filter-field">
+              <label for="arch-filter-seller">SELLER</label>
+              <select id="arch-filter-seller"></select>
+            </div>
+            <div class="filter-field">
+              <label for="arch-filter-platform">PLATFORM</label>
+              <select id="arch-filter-platform"></select>
+            </div>
+            <div class="filter-field">
+              <label for="arch-sort-by">SORT BY</label>
+              <select id="arch-sort-by">
+                <option value="id_asc">ID (Ascending)</option>
+                <option value="id_desc">ID (Descending)</option>
+                <option value="price_asc">Price (Low to High)</option>
+                <option value="price_desc">Price (High to Low)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Press and hold any source or archived item row to inspect/edit.</p>
+
+      <div class="table-wrap">
+        <table id="archived-table">
+          <thead>
+            <tr>
+              <th style="width: 250px;">NAME</th>
+              <th style="width: 120px;">PRICE</th>
+              <th style="width: 120px;">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="archived-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- INSPECT MODAL (ITEM OR SOURCE) -->
+  <div id="inspect-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+    <div class="inspect-box">
+      <div class="inspect-header">
+        <div id="inspect-title" class="inspect-title">Inspect</div>
+        <button id="inspect-close-x" class="btn btn-cancel" type="button" style="padding: 6px 12px;">Close</button>
+      </div>
+      <form id="inspect-form"></form>
+    </div>
+  </div>
+
+  <!-- DARK CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div id="modal-title" class="modal-title">Confirm Action</div>
+      <div id="modal-msg" class="modal-msg"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-cancel" type="button">Cancel</button>
+        <button id="modal-confirm" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCKING LOADING OVERLAY -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="spinner"></div>
+    <div id="loading-text" class="loading-text">Syncing with Google Sheet...</div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v2";
+
+    const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
+    const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
+    const PLATFORMS = ["None", "Facebook", "Ebay", "Other"];
+    const STATUSES = ["Not Listed", "Listed", "Pending", "Sold", "Archived"];
+    const UNASSIGNED_SOURCE = "Not Assigned";
+    const LONG_PRESS_MS = 480;
+
+    let state = {
+      last_id: 0,
+      items: [],
+      sources: []
+    };
+
+    const settleIncludedMap = new Map();
+    let modalConfirmCallback = null;
+    let activeNetworkOps = 0;
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function showLoading(message = "Syncing with Google Sheet...") {
+      activeNetworkOps += 1;
+      const textEl = document.getElementById("loading-text");
+      const overlayEl = document.getElementById("loading-overlay");
+      if (textEl) textEl.textContent = message;
+      if (overlayEl) overlayEl.classList.add("open");
+    }
+
+    function hideLoading() {
+      activeNetworkOps = Math.max(0, activeNetworkOps - 1);
+      const overlayEl = document.getElementById("loading-overlay");
+      if (activeNetworkOps === 0 && overlayEl) {
+        overlayEl.classList.remove("open");
+      }
+    }
+
+    function setStatusBanner(text) {
+      const el = document.getElementById("sync-status");
+      if (el) el.textContent = text;
+    }
+
+    function parseJsonSafe(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        throw new Error("Empty response from server.");
+      }
+      if (trimmed.startsWith("<")) {
+        throw new Error("Server returned HTML instead of JSON. Check Apps Script deployment access ('Anyone').");
+      }
+      return JSON.parse(trimmed);
+    }
+
+    function normalizeSourceName(rawSource) {
+      const trimmed = String(rawSource ?? "").trim();
+      return trimmed ? trimmed : UNASSIGNED_SOURCE;
+    }
+
+    function normalizeItems(rawItems) {
+      if (!Array.isArray(rawItems)) return [];
+      return rawItems
+        .filter((item) => item && typeof item === "object")
+        .map((item) => {
+          const parsedId = parseInt(item.id, 10);
+          return {
+            id: Number.isNaN(parsedId) ? 0 : parsedId,
+            name: String(item.name ?? ""),
+            description: String(item.description ?? ""),
+            seller: String(item.seller || SELLERS[0]),
+            platform: String(item.platform || PLATFORMS[0]),
+            price: String(item.price ?? ""),
+            status: String(item.status || STATUSES[0]),
+            source: normalizeSourceName(item.source)
+          };
+        });
+    }
+
+    function normalizeSources(rawSources, items) {
+      const list = Array.isArray(rawSources) ? rawSources : [];
+      const seenNames = new Set();
+      const normalized = [];
+
+      for (const src of list) {
+        if (!src || typeof src !== "object") continue;
+        const name = normalizeSourceName(src.name);
+        if (name === UNASSIGNED_SOURCE || seenNames.has(name.toLowerCase())) continue;
+        seenNames.add(name.toLowerCase());
+        const parsedId = parseInt(src.id, 10);
+        normalized.push({
+          id: Number.isNaN(parsedId) ? 0 : parsedId,
+          name,
+          date: String(src.date || getTodayIsoDate()),
+          cost: String(src.cost ?? "0"),
+          buyer: String(src.buyer || SELLERS[0]),
+          settled: Boolean(src.settled)
+        });
+      }
+
+      for (const item of items) {
+        const sName = normalizeSourceName(item.source);
+        if (sName !== UNASSIGNED_SOURCE && !seenNames.has(sName.toLowerCase())) {
+          seenNames.add(sName.toLowerCase());
+          normalized.push({
+            id: 0,
+            name: sName,
+            date: getTodayIsoDate(),
+            cost: "0",
+            buyer: SELLERS[0],
+            settled: false
+          });
+        }
+      }
+
+      return normalized;
+    }
+
+    function ensureSourceExists(sourceName, extraFields = {}) {
+      const cleanName = normalizeSourceName(sourceName);
+      if (cleanName === UNASSIGNED_SOURCE) return null;
+
+      let existing = state.sources.find(
+        (s) => s.name.toLowerCase() === cleanName.toLowerCase()
+      );
+      if (!existing) {
+        existing = {
+          id: extraFields.id ?? getNextId(),
+          name: cleanName,
+          date: extraFields.date || getTodayIsoDate(),
+          cost: extraFields.cost !== undefined ? String(extraFields.cost) : "0",
+          buyer: extraFields.buyer || SELLERS[0],
+          settled: Boolean(extraFields.settled)
+        };
+        state.sources.push(existing);
+      } else {
+        if (extraFields.date !== undefined) existing.date = extraFields.date;
+        if (extraFields.cost !== undefined) existing.cost = String(extraFields.cost);
+        if (extraFields.buyer !== undefined) existing.buyer = extraFields.buyer;
+        if (extraFields.settled !== undefined) existing.settled = Boolean(extraFields.settled);
+      }
+      refreshSourceDatalist();
+      return existing;
+    }
+
+    function refreshSourceDatalist() {
+      const dl = document.getElementById("source-datalist");
+      if (!dl) return;
+      const names = state.sources
+        .map((s) => s.name)
+        .filter((n) => n !== UNASSIGNED_SOURCE);
+      dl.innerHTML = names.map((n) => `<option value="${escapeHtmlAttr(n)}"></option>`).join("");
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+          last_id: state.last_id,
+          items: state.items,
+          sources: state.sources
+        }));
+      } catch (_) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || "null");
+        if (!raw) return;
+        const items = normalizeItems(raw.items || raw);
+        const sources = normalizeSources(raw.sources, items);
+        const maxExisting = Math.max(
+          items.reduce((acc, it) => Math.max(acc, it.id), 0),
+          sources.reduce((acc, s) => Math.max(acc, s.id), 0)
+        );
+        const storedLast = parseInt(raw.last_id, 10);
+        state.last_id = Math.max(Number.isNaN(storedLast) ? 0 : storedLast, maxExisting);
+        state.items = items;
+        state.sources = sources;
+        refreshSourceDatalist();
+      } catch (_) {}
+    }
+
+    function syncSettleMapWithItems() {
+      const soldIds = new Set(
+        state.items.filter((it) => it.status === "Sold").map((it) => it.id)
+      );
+      for (const id of soldIds) {
+        if (!settleIncludedMap.has(id)) {
+          settleIncludedMap.set(id, true);
+        }
+      }
+      for (const existingId of Array.from(settleIncludedMap.keys())) {
+        if (!soldIds.has(existingId)) {
+          settleIncludedMap.delete(existingId);
+        }
+      }
+    }
+
+    function renderAllTabs() {
+      syncSettleMapWithItems();
+      refreshSourceDatalist();
+      renderViewTable();
+      renderSettleTab();
+      renderArchivedTable();
+    }
+
+    async function fetchFromSheet() {
+      setStatusBanner("Syncing...");
+      showLoading("Loading from Google Sheet...");
+      try {
+        const resp = await fetch(WEB_APP_URL, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const rawText = await resp.text();
+        const data = parseJsonSafe(rawText);
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Failed to load sheet.");
+        }
+        const items = normalizeItems(data.items);
+        const sources = normalizeSources(data.sources, items);
+        const maxExisting = Math.max(
+          items.reduce((acc, it) => Math.max(acc, it.id), 0),
+          sources.reduce((acc, s) => Math.max(acc, s.id), 0)
+        );
+        const remoteLast = parseInt(data.last_id, 10);
+        state.last_id = Math.max(Number.isNaN(remoteLast) ? 0 : remoteLast, maxExisting);
+        state.items = items;
+        state.sources = sources;
+        saveLocalCache();
+        setStatusBanner("Synced with Google Sheet");
+      } catch (err) {
+        loadLocalCache();
+        setStatusBanner("Offline / Cache mode");
+        alert(`Could not load from Google Sheet: ${err.message}`);
+      } finally {
+        hideLoading();
+      }
+      renderAllTabs();
+    }
+
+    async function persistToSheet() {
+      const maxExisting = Math.max(
+        state.items.reduce((acc, it) => Math.max(acc, it.id), 0),
+        state.sources.reduce((acc, s) => Math.max(acc, s.id), 0)
+      );
+      state.last_id = Math.max(state.last_id, maxExisting);
+      saveLocalCache();
+      setStatusBanner("Saving...");
+      showLoading("Saving to Google Sheet...");
+      try {
+        const resp = await fetch(WEB_APP_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            last_id: state.last_id,
+            items: state.items,
+            sources: state.sources
+          })
+        });
+        const rawText = await resp.text();
+        const data = parseJsonSafe(rawText);
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Failed to save sheet.");
+        }
+        setStatusBanner("Saved to Google Sheet");
+      } catch (err) {
+        setStatusBanner("Saved locally (sync error)");
+        alert(`Saved locally, but failed to sync to Google Sheet: ${err.message}`);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function getNextId() {
+      state.last_id += 1;
+      return state.last_id;
+    }
+
+    function populateSelects() {
+      const filterSeller = document.getElementById("filter-seller");
+      const filterPlatform = document.getElementById("filter-platform");
+      const filterStatus = document.getElementById("filter-status");
+      const addSeller = document.getElementById("add-seller");
+      const addPlatform = document.getElementById("add-platform");
+      const addStatus = document.getElementById("add-status");
+      const srcBuyer = document.getElementById("src-buyer");
+      const archSeller = document.getElementById("arch-filter-seller");
+      const archPlatform = document.getElementById("arch-filter-platform");
+
+      const sellerOptionsAll = `<option value="All">All</option>` + SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
+      const platformOptionsAll = `<option value="All">All</option>` + PLATFORMS.map(v => `<option value="${v}">${v}</option>`).join("");
+
+      filterSeller.innerHTML = sellerOptionsAll;
+      filterPlatform.innerHTML = platformOptionsAll;
+      archSeller.innerHTML = sellerOptionsAll;
+      archPlatform.innerHTML = platformOptionsAll;
+
+      const activeStatuses = STATUSES.filter((s) => s !== "Archived");
+      filterStatus.innerHTML =
+        `<option value="All">All (Active)</option><option value="NOT SOLD">NOT SOLD</option>` +
+        activeStatuses.map(v => `<option value="${v}">${v}</option>`).join("");
+
+      addSeller.innerHTML = SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
+      addPlatform.innerHTML = PLATFORMS.map(v => `<option value="${v}">${v}</option>`).join("");
+      addStatus.innerHTML = activeStatuses.map(v => `<option value="${v}">${v}</option>`).join("");
+      srcBuyer.innerHTML = SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
+
+      document.getElementById("src-date").value = getTodayIsoDate();
+    }
+
+    function setupCollapsible(btnId, bodyId) {
+      const btn = document.getElementById(btnId);
+      const body = document.getElementById(bodyId);
+      if (!btn || !body) return;
+      btn.addEventListener("click", () => {
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        const nextExpanded = !expanded;
+        btn.setAttribute("aria-expanded", String(nextExpanded));
+        body.classList.toggle("collapsed", !nextExpanded);
+      });
+    }
+
+    function sortLabelShort(sortBy) {
+      switch (sortBy) {
+        case "id_desc": return "ID ↓";
+        case "price_asc": return "Price ↑";
+        case "price_desc": return "Price ↓";
+        default: return "ID ↑";
+      }
+    }
+
+    function updateFilterSummaries() {
+      const fSeller = document.getElementById("filter-seller").value;
+      const fPlatform = document.getElementById("filter-platform").value;
+      const fStatus = document.getElementById("filter-status").value;
+      const sortBy = document.getElementById("sort-by").value;
+
+      const viewParts = [];
+      if (fSeller !== "All") viewParts.push(fSeller);
+      if (fPlatform !== "All") viewParts.push(fPlatform);
+      if (fStatus !== "All") viewParts.push(fStatus);
+      viewParts.push(sortLabelShort(sortBy));
+      const viewSummaryEl = document.getElementById("view-filter-summary");
+      if (viewSummaryEl) {
+        viewSummaryEl.textContent = viewParts.length === 1 ? `All active · ${viewParts[0]}` : viewParts.join(" · ");
+      }
+
+      const aSeller = document.getElementById("arch-filter-seller").value;
+      const aPlatform = document.getElementById("arch-filter-platform").value;
+      const aSort = document.getElementById("arch-sort-by").value;
+      const archParts = [];
+      if (aSeller !== "All") archParts.push(aSeller);
+      if (aPlatform !== "All") archParts.push(aPlatform);
+      archParts.push(sortLabelShort(aSort));
+      const archSummaryEl = document.getElementById("arch-filter-summary");
+      if (archSummaryEl) {
+        archSummaryEl.textContent = archParts.length === 1 ? `All archived · ${archParts[0]}` : archParts.join(" · ");
+      }
+    }
+
+    function parsePrice(priceStr) {
+      const cleaned = String(priceStr || "").replace(/[^0-9.]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function formatCurrency(num) {
+      return `$${Math.round(num).toLocaleString("en-US")}`;
+    }
+
+    function statusRowClass(status) {
+      switch (status) {
+        case "Not Listed": return "status-not-listed";
+        case "Listed": return "status-listed";
+        case "Pending": return "status-pending";
+        case "Sold": return "status-sold";
+        case "Archived": return "status-archived";
+        default: return "status-not-listed";
+      }
+    }
+
+    function sortItems(list, sortBy) {
+      return [...list].sort((a, b) => {
+        if (sortBy === "id_asc") return a.id - b.id;
+        if (sortBy === "id_desc") return b.id - a.id;
+        if (sortBy === "price_asc") return parsePrice(a.price) - parsePrice(b.price);
+        if (sortBy === "price_desc") return parsePrice(b.price) - parsePrice(a.price);
+        return a.id - b.id;
+      });
+    }
+
+    function groupItemsBySource(items, sortBy) {
+      const buckets = new Map();
+
+      for (const src of state.sources) {
+        const key = normalizeSourceName(src.name);
+        if (key !== UNASSIGNED_SOURCE && !buckets.has(key)) {
+          buckets.set(key, []);
+        }
+      }
+
+      for (const item of items) {
+        const key = normalizeSourceName(item.source);
+        if (!buckets.has(key)) {
+          buckets.set(key, []);
+        }
+        buckets.get(key).push(item);
+      }
+
+      const orderedGroupNames = [];
+      for (const key of buckets.keys()) {
+        if (key !== UNASSIGNED_SOURCE) orderedGroupNames.push(key);
+      }
+      if (buckets.has(UNASSIGNED_SOURCE)) {
+        orderedGroupNames.push(UNASSIGNED_SOURCE);
+      }
+
+      return orderedGroupNames.map((sourceName) => ({
+        sourceName,
+        items: sortItems(buckets.get(sourceName) || [], sortBy)
+      }));
+    }
+
+    function attachLongPress(element, onLongPress) {
+      let timer = null;
+      let startX = 0;
+      let startY = 0;
+      let triggered = false;
+
+      const clearTimer = () => {
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+
+      element.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest("button, input, select")) return;
+        triggered = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        clearTimer();
+        timer = setTimeout(() => {
+          triggered = true;
+          onLongPress();
+        }, LONG_PRESS_MS);
+      });
+
+      element.addEventListener("pointermove", (e) => {
+        if (timer === null) return;
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+          clearTimer();
+        }
+      });
+
+      element.addEventListener("pointerup", clearTimer);
+      element.addEventListener("pointercancel", clearTimer);
+      element.addEventListener("contextmenu", (e) => {
+        if (triggered) e.preventDefault();
+      });
+    }
+
+    function createSourceRow(sourceName, colSpan) {
+      const tr = document.createElement("tr");
+      tr.className = "source-row";
+
+      const td = document.createElement("td");
+      td.colSpan = colSpan;
+      td.textContent = normalizeSourceName(sourceName);
+      tr.appendChild(td);
+
+      if (normalizeSourceName(sourceName) !== UNASSIGNED_SOURCE) {
+        const srcRecord = ensureSourceExists(sourceName);
+        attachLongPress(tr, () => openSourceInspectModal(srcRecord));
+      }
+
+      return tr;
+    }
+
+    function createStatusCellContent(item) {
+      const wrap = document.createElement("div");
+      wrap.className = "status-cell-wrap";
+
+      const label = document.createElement("span");
+      label.className = "status-label";
+      label.textContent = item.status;
+      wrap.appendChild(label);
+
+      const group = document.createElement("div");
+      group.className = "status-action-group";
+
+      const makeBtn = (targetStatus, extraClass = "") => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `status-action-btn ${extraClass}`.trim();
+        btn.textContent = targetStatus;
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          item.status = targetStatus;
+          renderAllTabs();
+          await persistToSheet();
+        });
+        return btn;
+      };
+
+      if (item.status === "Not Listed") {
+        group.appendChild(makeBtn("Listed"));
+      } else if (item.status === "Listed") {
+        group.appendChild(makeBtn("Pending"));
+        group.appendChild(makeBtn("Sold", "sold-btn"));
+      } else if (item.status === "Pending") {
+        group.appendChild(makeBtn("Listed"));
+        group.appendChild(makeBtn("Sold", "sold-btn"));
+      }
+
+      if (group.children.length > 0) {
+        wrap.appendChild(group);
+      }
+      return wrap;
+    }
+
+    function getFilteredViewItems() {
+      const fSeller = document.getElementById("filter-seller").value;
+      const fPlatform = document.getElementById("filter-platform").value;
+      const fStatus = document.getElementById("filter-status").value;
+
+      return state.items.filter((item) => {
+        if (item.status === "Archived") return false;
+        if (fSeller !== "All" && item.seller !== fSeller) return false;
+        if (fPlatform !== "All" && item.platform !== fPlatform) return false;
+        if (fStatus === "NOT SOLD" && item.status === "Sold") return false;
+        if (fStatus !== "All" && fStatus !== "NOT SOLD" && item.status !== fStatus) return false;
+        return true;
+      });
+    }
+
+    function renderViewTable() {
+      updateFilterSummaries();
+      const tbody = document.getElementById("inventory-tbody");
+      tbody.innerHTML = "";
+
+      const sortBy = document.getElementById("sort-by").value;
+      const groups = groupItemsBySource(getFilteredViewItems(), sortBy);
+
+      for (const grp of groups) {
+        tbody.appendChild(createSourceRow(grp.sourceName, 4));
+
+        for (const item of grp.items) {
+          const tr = document.createElement("tr");
+          tr.className = `item-row ${statusRowClass(item.status)}`;
+          attachLongPress(tr, () => openItemInspectModal(item));
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "indented-cell";
+          const actWrap = document.createElement("div");
+          actWrap.className = "actions-cell";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-btn delete";
+          delBtn.textContent = "🗑";
+          delBtn.title = "Delete entry";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openConfirmModal(
+              "Delete Entry",
+              `Are you sure you want to delete '${item.name || "ID #" + item.id}' (ID #${item.id})? This ID will not be reused.`,
+              "Delete",
+              "btn-danger",
+              async () => {
+                state.items = state.items.filter((it) => it.id !== item.id);
+                renderAllTabs();
+                await persistToSheet();
+              }
+            );
+          });
+
+          const dupBtn = document.createElement("button");
+          dupBtn.type = "button";
+          dupBtn.className = "icon-btn dup";
+          dupBtn.textContent = "⧉";
+          dupBtn.title = "Duplicate entry";
+          dupBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const copy = {
+              id: getNextId(),
+              name: item.name,
+              description: item.description,
+              seller: item.seller,
+              platform: item.platform,
+              price: item.price,
+              status: item.status,
+              source: normalizeSourceName(item.source)
+            };
+            state.items.push(copy);
+            renderAllTabs();
+            await persistToSheet();
+          });
+
+          actWrap.appendChild(delBtn);
+          actWrap.appendChild(dupBtn);
+          tdAct.appendChild(actWrap);
+          tr.appendChild(tdAct);
+
+          const tdName = document.createElement("td");
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "cell-text";
+          nameDiv.textContent = String(item.name ?? "");
+          nameDiv.title = String(item.name ?? "");
+          tdName.appendChild(nameDiv);
+          tr.appendChild(tdName);
+
+          const tdPrice = document.createElement("td");
+          const priceDiv = document.createElement("div");
+          priceDiv.className = "cell-text";
+          priceDiv.textContent = String(item.price ?? "");
+          priceDiv.title = String(item.price ?? "");
+          tdPrice.appendChild(priceDiv);
+          tr.appendChild(tdPrice);
+
+          const tdStatus = document.createElement("td");
+          tdStatus.appendChild(createStatusCellContent(item));
+          tr.appendChild(tdStatus);
+
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    // ==========================================
+    // SETTLE TAB LOGIC (SOURCE PAYBACK + 50/50)
+    // ==========================================
+    function roundToNearestMultiple(value, divisor) {
+      if (divisor <= 0) return Math.round(value);
+      return Math.round(value / divisor) * divisor;
+    }
+
+    function calculateSettlement(includedSoldItems, markSourcesSettled = false) {
+      const otherMemberCount = Math.max(1, VALID_SELLERS.length - 1);
+      let totalSales = 0;
+      let totalSourcePayback = 0;
+      let totalSellerKept = 0;
+      let totalOthersPool = 0;
+      let unassignedCount = 0;
+
+      const owes = {};
+      const collectedBySeller = {};
+      const keptBySeller = {};
+      for (const s of VALID_SELLERS) {
+        owes[s] = {};
+        collectedBySeller[s] = 0;
+        keptBySeller[s] = 0;
+        for (const other of VALID_SELLERS) {
+          if (other !== s) owes[s][other] = 0;
+        }
+      }
+
+      for (const item of includedSoldItems) {
+        totalSales += Math.round(parsePrice(item.price));
+      }
+
+      let remainingPool = totalSales;
+      const settledSourceNames = [];
+      const buyerPaybacks = {};
+      for (const s of VALID_SELLERS) buyerPaybacks[s] = 0;
+
+      for (const src of state.sources) {
+        if (src.settled) continue;
+        const cost = Math.round(parsePrice(src.cost));
+        if (cost <= 0) {
+          if (markSourcesSettled) {
+            src.settled = true;
+            settledSourceNames.push(src.name);
+          }
+          continue;
+        }
+
+        const payback = Math.min(cost, remainingPool);
+        if (payback > 0) {
+          remainingPool -= payback;
+          totalSourcePayback += payback;
+          if (VALID_SELLERS.includes(src.buyer)) {
+            buyerPaybacks[src.buyer] += payback;
+          }
+          if (markSourcesSettled && payback >= cost) {
+            src.settled = true;
+            settledSourceNames.push(src.name);
+          }
+        }
+      }
+
+      for (const item of includedSoldItems) {
+        const itemPrice = Math.round(parsePrice(item.price));
+        const seller = item.seller;
+
+        if (!VALID_SELLERS.includes(seller)) {
+          unassignedCount += 1;
+          continue;
+        }
+
+        const weight = totalSales > 0 ? itemPrice / totalSales : 0;
+        const itemNetPool = remainingPool * weight;
+
+        const rawOthersHalf = itemNetPool * 0.5;
+        const othersPool = roundToNearestMultiple(rawOthersHalf, otherMemberCount);
+        const sellerShare = Math.round(itemNetPool) - othersPool;
+        const perOtherMember = othersPool / otherMemberCount;
+
+        totalSellerKept += sellerShare;
+        totalOthersPool += othersPool;
+
+        collectedBySeller[seller] += itemPrice;
+        keptBySeller[seller] += sellerShare;
+
+        for (const other of VALID_SELLERS) {
+          if (other !== seller) {
+            owes[seller][other] += perOtherMember;
+          }
+        }
+      }
+
+      const netTransfers = [];
+      for (let i = 0; i < VALID_SELLERS.length; i++) {
+        for (let j = i + 1; j < VALID_SELLERS.length; j++) {
+          const a = VALID_SELLERS[i];
+          const b = VALID_SELLERS[j];
+          const aOwesB = owes[a][b] || 0;
+          const bOwesA = owes[b][a] || 0;
+          if (aOwesB > bOwesA) {
+            netTransfers.push({ from: a, to: b, amount: aOwesB - bOwesA });
+          } else if (bOwesA > aOwesB) {
+            netTransfers.push({ from: b, to: a, amount: bOwesA - aOwesB });
+          }
+        }
+      }
+
+      return {
+        totalSales,
+        totalSourcePayback,
+        remainingPool,
+        totalSellerKept,
+        totalOthersPool,
+        unassignedCount,
+        buyerPaybacks,
+        settledSourceNames,
+        collectedBySeller,
+        keptBySeller,
+        owes,
+        netTransfers
+      };
+    }
+
+    function renderSettleTab() {
+      syncSettleMapWithItems();
+      const soldItems = state.items.filter((it) => it.status === "Sold");
+      const includedItems = soldItems.filter((it) => settleIncludedMap.get(it.id) !== false);
+      const calc = calculateSettlement(includedItems, false);
+
+      const settleBtn = document.getElementById("btn-all-settled");
+      settleBtn.disabled = includedItems.length === 0;
+      settleBtn.textContent = includedItems.length > 0
+        ? `All Settled (${includedItems.length})`
+        : "All Settled";
+
+      document.getElementById("settle-kpis").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label">INCLUDED SOLD ITEMS</div>
+          <div class="kpi-value">${includedItems.length} / ${soldItems.length}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">TOTAL SOLD REVENUE</div>
+          <div class="kpi-value">${formatCurrency(calc.totalSales)}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">SOURCE COST PAYBACKS</div>
+          <div class="kpi-value">${formatCurrency(calc.totalSourcePayback)}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">SELLERS KEEP (50% ADJ.)</div>
+          <div class="kpi-value">${formatCurrency(calc.totalSellerKept)}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">SHARED POOL TO PAY OUT</div>
+          <div class="kpi-value">${formatCurrency(calc.totalOthersPool)}</div>
+        </div>
+      `;
+
+      const warnEl = document.getElementById("settle-warning");
+      if (calc.unassignedCount > 0) {
+        warnEl.style.display = "block";
+        warnEl.textContent = `${calc.unassignedCount} included sold item(s) have Seller set to "Not Assigned" and were excluded from profit split calculations.`;
+      } else {
+        warnEl.style.display = "none";
+      }
+
+      const breakdownEl = document.getElementById("settle-breakdown");
+
+      const sourceLines = state.sources.map((src) => {
+        const iconHtml = src.settled
+          ? `<span class="settled-icon-settled" title="Settled">✓</span>`
+          : `<span class="settled-icon-unsettled" title="Unsettled">✕</span>`;
+        const buyerLabel = VALID_SELLERS.includes(src.buyer) ? src.buyer : "Unassigned";
+        return `
+          <li>
+            <span>${iconHtml} <strong>${escapeHtmlAttr(src.name)}</strong> (${escapeHtmlAttr(buyerLabel)})</span>
+            <span class="amount-badge">${formatCurrency(parsePrice(src.cost))}</span>
+          </li>
+        `;
+      });
+
+      const paybackLines = [];
+      for (const buyer of VALID_SELLERS) {
+        if (calc.buyerPaybacks[buyer] > 0) {
+          paybackLines.push(`
+            <li>
+              <span>Pay back buyer <strong>${buyer}</strong></span>
+              <span class="amount-badge">${formatCurrency(calc.buyerPaybacks[buyer])}</span>
+            </li>
+          `);
+        }
+      }
+      for (const t of calc.netTransfers) {
+        paybackLines.push(`
+          <li>
+            <span><strong>${t.from}</strong> pays <strong>${t.to}</strong></span>
+            <span class="amount-badge">${formatCurrency(t.amount)}</span>
+          </li>
+        `);
+      }
+
+      breakdownEl.innerHTML = `
+        <div class="settle-panel">
+          <div class="settle-panel-title">Sources &amp; Cost Status</div>
+          <ul class="settle-list">
+            ${sourceLines.length > 0 ? sourceLines.join("") : "<li><span style='color: var(--fg-secondary);'>No sources created yet.</span></li>"}
+          </ul>
+        </div>
+        <div class="settle-panel">
+          <div class="settle-panel-title">Source Paybacks &amp; Net Payouts</div>
+          <ul class="settle-list">
+            ${paybackLines.length > 0 ? paybackLines.join("") : "<li><span style='color: var(--fg-secondary);'>All balances are even ($0 owed).</span></li>"}
+          </ul>
+        </div>
+      `;
+
+      const tbody = document.getElementById("settle-tbody");
+      tbody.innerHTML = "";
+
+      const groups = groupItemsBySource(soldItems, "id_asc");
+      for (const grp of groups) {
+        tbody.appendChild(createSourceRow(grp.sourceName, 4));
+
+        for (const item of grp.items) {
+          const isIncluded = settleIncludedMap.get(item.id) !== false;
+          const tr = document.createElement("tr");
+          tr.className = `item-row status-sold${isIncluded ? "" : " row-excluded"}`;
+          attachLongPress(tr, () => openItemInspectModal(item));
+
+          const tdCheck = document.createElement("td");
+          tdCheck.className = "indented-cell";
+          tdCheck.style.textAlign = "center";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "settle-checkbox";
+          cb.checked = isIncluded;
+          cb.title = "Include in settlement";
+          cb.addEventListener("change", () => {
+            settleIncludedMap.set(item.id, cb.checked);
+            renderSettleTab();
+          });
+          tdCheck.appendChild(cb);
+          tr.appendChild(tdCheck);
+
+          const tdName = document.createElement("td");
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "cell-text";
+          nameDiv.textContent = String(item.name ?? "");
+          nameDiv.title = String(item.name ?? "");
+          tdName.appendChild(nameDiv);
+          tr.appendChild(tdName);
+
+          const tdPrice = document.createElement("td");
+          const priceDiv = document.createElement("div");
+          priceDiv.className = "cell-text";
+          priceDiv.textContent = String(item.price ?? "");
+          priceDiv.title = String(item.price ?? "");
+          tdPrice.appendChild(priceDiv);
+          tr.appendChild(tdPrice);
+
+          const tdStatus = document.createElement("td");
+          const statusDiv = document.createElement("div");
+          statusDiv.className = "cell-text";
+          statusDiv.textContent = String(item.status ?? "");
+          statusDiv.title = String(item.status ?? "");
+          tdStatus.appendChild(statusDiv);
+          tr.appendChild(tdStatus);
+
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    // ==========================================
+    // ARCHIVED TAB (Grouped by Source)
+    // ==========================================
+    function renderArchivedTable() {
+      updateFilterSummaries();
+      const fSeller = document.getElementById("arch-filter-seller").value;
+      const fPlatform = document.getElementById("arch-filter-platform").value;
+      const sortBy = document.getElementById("arch-sort-by").value;
+
+      const filteredArchived = state.items.filter((item) => {
+        if (item.status !== "Archived") return false;
+        if (fSeller !== "All" && item.seller !== fSeller) return false;
+        if (fPlatform !== "All" && item.platform !== fPlatform) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("archived-tbody");
+      tbody.innerHTML = "";
+
+      const groups = groupItemsBySource(filteredArchived, sortBy);
+      for (const grp of groups) {
+        tbody.appendChild(createSourceRow(grp.sourceName, 3));
+
+        for (const item of grp.items) {
+          const tr = document.createElement("tr");
+          tr.className = "item-row status-archived";
+          attachLongPress(tr, () => openItemInspectModal(item));
+
+          const tdName = document.createElement("td");
+          tdName.className = "indented-cell";
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "cell-text";
+          nameDiv.textContent = String(item.name ?? "");
+          nameDiv.title = String(item.name ?? "");
+          tdName.appendChild(nameDiv);
+          tr.appendChild(tdName);
+
+          const tdPrice = document.createElement("td");
+          const priceDiv = document.createElement("div");
+          priceDiv.className = "cell-text";
+          priceDiv.textContent = String(item.price ?? "");
+          priceDiv.title = String(item.price ?? "");
+          tdPrice.appendChild(priceDiv);
+          tr.appendChild(tdPrice);
+
+          const tdStatus = document.createElement("td");
+          const statusDiv = document.createElement("div");
+          statusDiv.className = "cell-text";
+          statusDiv.textContent = String(item.status ?? "");
+          statusDiv.title = String(item.status ?? "");
+          tdStatus.appendChild(statusDiv);
+          tr.appendChild(tdStatus);
+
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    // ==========================================
+    // INSPECT WINDOW (ITEM & SOURCE)
+    // ==========================================
+    function closeInspectModal() {
+      document.getElementById("inspect-modal").classList.remove("open");
+      document.getElementById("inspect-form").innerHTML = "";
+    }
+
+    function openItemInspectModal(item) {
+      const form = document.getElementById("inspect-form");
+      document.getElementById("inspect-title").textContent = `Inspect Item #${item.id}`;
+
+      form.innerHTML = `
+        <div class="inspect-field">
+          <label for="insp-item-name">NAME</label>
+          <input id="insp-item-name" type="text" value="${escapeHtmlAttr(item.name)}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-source">SOURCE</label>
+          <input id="insp-item-source" type="text" list="source-datalist" value="${escapeHtmlAttr(normalizeSourceName(item.source))}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-desc">DESCRIPTION</label>
+          <input id="insp-item-desc" type="text" value="${escapeHtmlAttr(item.description)}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-seller">SELLER</label>
+          <select id="insp-item-seller">
+            ${SELLERS.map((s) => `<option value="${s}" ${item.seller === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-platform">PLATFORM</label>
+          <select id="insp-item-platform">
+            ${PLATFORMS.map((p) => `<option value="${p}" ${item.platform === p ? "selected" : ""}>${p}</option>`).join("")}
+          </select>
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-price">PRICE</label>
+          <input id="insp-item-price" type="text" value="${escapeHtmlAttr(item.price)}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-item-status">STATUS</label>
+          <select id="insp-item-status">
+            ${STATUSES.map((st) => `<option value="${st}" ${item.status === st ? "selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
+          <button type="submit" class="btn btn-settle">Save Changes</button>
+        </div>
+      `;
+
+      document.getElementById("insp-cancel-btn").addEventListener("click", closeInspectModal);
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const nextName = document.getElementById("insp-item-name").value.trim();
+        if (!nextName) {
+          alert("NAME cannot be empty.");
+          return;
+        }
+        const nextSource = normalizeSourceName(document.getElementById("insp-item-source").value);
+        ensureSourceExists(nextSource);
+
+        item.name = nextName;
+        item.source = nextSource;
+        item.description = document.getElementById("insp-item-desc").value.trim();
+        item.seller = document.getElementById("insp-item-seller").value;
+        item.platform = document.getElementById("insp-item-platform").value;
+        item.price = document.getElementById("insp-item-price").value.trim();
+        item.status = document.getElementById("insp-item-status").value;
+
+        closeInspectModal();
+        renderAllTabs();
+        await persistToSheet();
+      };
+
+      document.getElementById("inspect-modal").classList.add("open");
+    }
+
+    function openSourceInspectModal(srcRecord) {
+      const form = document.getElementById("inspect-form");
+      const statusBadge = srcRecord.settled
+        ? `<span class="settled-icon-settled">✓ Settled</span>`
+        : `<span class="settled-icon-unsettled">✕ Unsettled</span>`;
+
+      document.getElementById("inspect-title").innerHTML = `Inspect Source ${statusBadge}`;
+
+      form.innerHTML = `
+        <div class="inspect-field">
+          <label for="insp-src-name">NAME</label>
+          <input id="insp-src-name" type="text" value="${escapeHtmlAttr(srcRecord.name)}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-src-date">DATE</label>
+          <input id="insp-src-date" type="date" value="${escapeHtmlAttr(srcRecord.date || getTodayIsoDate())}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-src-cost">COST</label>
+          <input id="insp-src-cost" type="text" value="${escapeHtmlAttr(srcRecord.cost)}" />
+        </div>
+        <div class="inspect-field">
+          <label for="insp-src-buyer">BUYER</label>
+          <select id="insp-src-buyer">
+            ${SELLERS.map((s) => `<option value="${s}" ${srcRecord.buyer === s ? "selected" : ""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <label class="inspect-checkbox-row" for="insp-src-settled">
+          <input id="insp-src-settled" type="checkbox" ${srcRecord.settled ? "checked" : ""} />
+          <span>Cost Settled (${srcRecord.settled ? "✓ Settled" : "✕ Unsettled"})</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
+          <button type="submit" class="btn btn-settle">Save Source</button>
+        </div>
+      `;
+
+      document.getElementById("insp-cancel-btn").addEventListener("click", closeInspectModal);
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const oldName = srcRecord.name;
+        const nextName = normalizeSourceName(document.getElementById("insp-src-name").value);
+        if (nextName === UNASSIGNED_SOURCE) {
+          alert(`Source name cannot be "${UNASSIGNED_SOURCE}".`);
+          return;
+        }
+
+        const duplicate = state.sources.find(
+          (s) => s !== srcRecord && s.name.toLowerCase() === nextName.toLowerCase()
+        );
+        if (duplicate) {
+          alert(`A source named "${nextName}" already exists.`);
+          return;
+        }
+
+        srcRecord.name = nextName;
+        srcRecord.date = document.getElementById("insp-src-date").value || getTodayIsoDate();
+        srcRecord.cost = document.getElementById("insp-src-cost").value.trim() || "0";
+        srcRecord.buyer = document.getElementById("insp-src-buyer").value;
+        srcRecord.settled = document.getElementById("insp-src-settled").checked;
+
+        if (oldName !== nextName) {
+          for (const item of state.items) {
+            if (normalizeSourceName(item.source).toLowerCase() === oldName.toLowerCase()) {
+              item.source = nextName;
+            }
+          }
+        }
+
+        closeInspectModal();
+        renderAllTabs();
+        await persistToSheet();
+      };
+
+      document.getElementById("inspect-modal").classList.add("open");
+    }
+
+    // ==========================================
+    // MODAL & NAVIGATION
+    // ==========================================
+    function openConfirmModal(title, message, confirmLabel, btnClass, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-msg").textContent = message;
+      const confirmBtn = document.getElementById("modal-confirm");
+      confirmBtn.textContent = confirmLabel;
+      confirmBtn.className = `btn ${btnClass}`;
+      modalConfirmCallback = onConfirm;
+      document.getElementById("confirm-modal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      modalConfirmCallback = null;
+      document.getElementById("confirm-modal").classList.remove("open");
+    }
+
+    function setupTabs() {
+      const tabs = [
+        { btnId: "nav-view", secId: "tab-view", onShow: renderViewTable },
+        { btnId: "nav-add", secId: "tab-add", onShow: () => {
+          refreshSourceDatalist();
+          if (!document.getElementById("src-date").value) {
+            document.getElementById("src-date").value = getTodayIsoDate();
+          }
+        }},
+        { btnId: "nav-settle", secId: "tab-settle", onShow: renderSettleTab },
+        { btnId: "nav-archived", secId: "tab-archived", onShow: renderArchivedTable }
+      ];
+
+      for (const t of tabs) {
+        const btn = document.getElementById(t.btnId);
+        if (!btn) continue;
+        btn.addEventListener("click", () => {
+          for (const other of tabs) {
+            const isTarget = other.btnId === t.btnId;
+            const otherBtn = document.getElementById(other.btnId);
+            const otherSec = document.getElementById(other.secId);
+            if (otherBtn) otherBtn.classList.toggle("active", isTarget);
+            if (otherSec) otherSec.classList.toggle("hidden", !isTarget);
+          }
+          window.scrollTo({ top: 0, behavior: "instant" });
+          if (t.onShow) t.onShow();
+        });
+      }
+
+      const btnItem = document.getElementById("subtab-btn-item");
+      const btnSource = document.getElementById("subtab-btn-source");
+      const panelItem = document.getElementById("subtab-panel-item");
+      const panelSource = document.getElementById("subtab-panel-source");
+
+      const switchSubtab = (mode) => {
+        const isItem = mode === "item";
+        btnItem.classList.toggle("active", isItem);
+        btnItem.setAttribute("aria-selected", String(isItem));
+        btnSource.classList.toggle("active", !isItem);
+        btnSource.setAttribute("aria-selected", String(!isItem));
+        panelItem.classList.toggle("hidden", !isItem);
+        panelSource.classList.toggle("hidden", isItem);
+        if (!isItem && !document.getElementById("src-date").value) {
+          document.getElementById("src-date").value = getTodayIsoDate();
+        }
+      };
+
+      btnItem.addEventListener("click", () => switchSubtab("item"));
+      btnSource.addEventListener("click", () => switchSubtab("source"));
+    }
+
+    function setupAddForms() {
+      const nameInput = document.getElementById("add-name");
+      const sourceInput = document.getElementById("add-source");
+      const descInput = document.getElementById("add-description");
+      const sellerSelect = document.getElementById("add-seller");
+      const platformSelect = document.getElementById("add-platform");
+      const priceInput = document.getElementById("add-price");
+      const statusSelect = document.getElementById("add-status");
+      const submitBtn = document.getElementById("btn-submit");
+      const form = document.getElementById("add-form");
+
+      const updateItemSubmitState = () => {
+        const hasName = nameInput.value.trim().length > 0;
+        submitBtn.disabled = !hasName;
+        submitBtn.classList.toggle("enabled", hasName);
+      };
+
+      nameInput.addEventListener("input", updateItemSubmitState);
+      updateItemSubmitState();
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameVal = nameInput.value.trim();
+        if (!nameVal) return;
+
+        const chosenSource = normalizeSourceName(sourceInput.value);
+        ensureSourceExists(chosenSource);
+
+        const newItem = {
+          id: getNextId(),
+          name: nameVal,
+          source: chosenSource,
+          description: descInput.value.trim(),
+          seller: sellerSelect.value,
+          platform: platformSelect.value,
+          price: priceInput.value.trim(),
+          status: statusSelect.value
+        };
+
+        state.items.push(newItem);
+
+        if (document.getElementById("clear-name").checked) nameInput.value = "";
+        if (document.getElementById("clear-source").checked) sourceInput.value = "";
+        if (document.getElementById("clear-description").checked) descInput.value = "";
+        if (document.getElementById("clear-seller").checked) sellerSelect.value = SELLERS[0];
+        if (document.getElementById("clear-platform").checked) platformSelect.value = PLATFORMS[0];
+        if (document.getElementById("clear-price").checked) priceInput.value = "";
+        if (document.getElementById("clear-status").checked) statusSelect.value = STATUSES[0];
+
+        updateItemSubmitState();
+        renderAllTabs();
+        await persistToSheet();
+      });
+
+      const srcNameInput = document.getElementById("src-name");
+      const srcDateInput = document.getElementById("src-date");
+      const srcCostInput = document.getElementById("src-cost");
+      const srcBuyerSelect = document.getElementById("src-buyer");
+      const srcSubmitBtn = document.getElementById("btn-submit-source");
+      const srcForm = document.getElementById("add-source-form");
+
+      const updateSourceSubmitState = () => {
+        const raw = srcNameInput.value.trim();
+        const valid = raw.length > 0 && raw !== UNASSIGNED_SOURCE;
+        srcSubmitBtn.disabled = !valid;
+        srcSubmitBtn.classList.toggle("enabled", valid);
+      };
+
+      srcNameInput.addEventListener("input", updateSourceSubmitState);
+      updateSourceSubmitState();
+
+      srcForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawName = srcNameInput.value.trim();
+        if (!rawName || rawName === UNASSIGNED_SOURCE) return;
+
+        const cleanName = normalizeSourceName(rawName);
+        const existing = state.sources.find(
+          (s) => s.name.toLowerCase() === cleanName.toLowerCase()
+        );
+
+        if (existing) {
+          existing.date = srcDateInput.value || getTodayIsoDate();
+          existing.cost = srcCostInput.value.trim() || "0";
+          existing.buyer = srcBuyerSelect.value;
+          existing.settled = false;
+        } else {
+          state.sources.push({
+            id: getNextId(),
+            name: cleanName,
+            date: srcDateInput.value || getTodayIsoDate(),
+            cost: srcCostInput.value.trim() || "0",
+            buyer: srcBuyerSelect.value,
+            settled: false
+          });
+        }
+
+        srcNameInput.value = "";
+        srcDateInput.value = getTodayIsoDate();
+        srcCostInput.value = "";
+        srcBuyerSelect.value = SELLERS[0];
+        updateSourceSubmitState();
+
+        renderAllTabs();
+        await persistToSheet();
+      });
+    }
+
+    function init() {
+      try {
+        populateSelects();
+        setupCollapsible("toggle-view-filters", "view-filter-body");
+        setupCollapsible("toggle-arch-filters", "arch-filter-body");
+        updateFilterSummaries();
+        setupTabs();
+        setupAddForms();
+
+        document.getElementById("filter-seller").addEventListener("change", renderViewTable);
+        document.getElementById("filter-platform").addEventListener("change", renderViewTable);
+        document.getElementById("filter-status").addEventListener("change", renderViewTable);
+        document.getElementById("sort-by").addEventListener("change", renderViewTable);
+
+        document.getElementById("arch-filter-seller").addEventListener("change", renderArchivedTable);
+        document.getElementById("arch-filter-platform").addEventListener("change", renderArchivedTable);
+        document.getElementById("arch-sort-by").addEventListener("change", renderArchivedTable);
+
+        document.getElementById("btn-sync").addEventListener("click", fetchFromSheet);
+        document.getElementById("btn-sync-settle").addEventListener("click", fetchFromSheet);
+        document.getElementById("btn-sync-archived").addEventListener("click", fetchFromSheet);
+
+        document.getElementById("btn-all-settled").addEventListener("click", () => {
+          const soldItems = state.items.filter((it) => it.status === "Sold");
+          const toArchive = soldItems.filter((it) => settleIncludedMap.get(it.id) !== false);
+          if (toArchive.length === 0) return;
+
+          openConfirmModal(
+            "Mark All Settled",
+            `Settle unsettled source costs from included sold revenue, mark covered sources settled, and archive ${toArchive.length} sold item(s)?`,
+            "All Settled",
+            "btn-settle",
+            async () => {
+              calculateSettlement(toArchive, true);
+              const archiveIds = new Set(toArchive.map((it) => it.id));
+              for (const item of state.items) {
+                if (archiveIds.has(item.id)) {
+                  item.status = "Archived";
+                }
+              }
+              renderAllTabs();
+              await persistToSheet();
+            }
+          );
+        });
+
+        document.getElementById("inspect-close-x").addEventListener("click", closeInspectModal);
+        document.getElementById("inspect-modal").addEventListener("click", (e) => {
+          if (e.target.id === "inspect-modal") closeInspectModal();
+        });
+
+        document.getElementById("modal-cancel").addEventListener("click", closeConfirmModal);
+        document.getElementById("modal-confirm").addEventListener("click", async () => {
+          const cb = modalConfirmCallback;
+          closeConfirmModal();
+          if (cb) await cb();
+        });
+
+        document.getElementById("confirm-modal").addEventListener("click", (e) => {
+          if (e.target.id === "confirm-modal") closeConfirmModal();
+        });
+      } catch (err) {
+        setStatusBanner("Startup error");
+        console.error("Init failed:", err);
+      }
+
+      fetchFromSheet();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
