@@ -176,6 +176,25 @@
       color: #ffffff;
     }
 
+    .btn-ai {
+      background-color: #273452;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ai:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-ai:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-settle {
       background-color: var(--success);
       color: #ffffff;
@@ -320,34 +339,31 @@
     select,
     input[type="text"],
     input[type="date"],
-    input[type="number"] {
+    input[type="number"],
+    textarea {
       background-color: var(--bg-input);
       color: var(--fg-primary);
       border: 1px solid var(--border-subtle);
       border-radius: 6px;
       padding: 9px 11px;
       font-size: 13px;
+      font-family: inherit;
       outline: none;
       width: 100%;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
     }
 
     select:focus,
     input[type="text"]:focus,
     input[type="date"]:focus,
-    input[type="number"]:focus {
+    input[type="number"]:focus,
+    textarea:focus {
       border-color: var(--accent);
-    }
-
-    .source-field-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .source-field-group > select,
-    .source-field-group > input {
-      flex: 1 1 165px;
-      min-width: 150px;
     }
 
     .hint {
@@ -704,7 +720,7 @@
       padding: 8px 12px;
     }
 
-    /* Add Form */
+    /* Add Form & Additional Expandable Region */
     .add-card {
       max-width: 780px;
       width: 100%;
@@ -714,7 +730,7 @@
     .form-row {
       display: grid;
       grid-template-columns: 150px 1fr auto;
-      align-items: center;
+      align-items: start;
       gap: 14px;
       margin-bottom: 16px;
     }
@@ -727,6 +743,7 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--fg-secondary);
+      padding-top: 8px;
     }
 
     .form-label.required {
@@ -742,6 +759,7 @@
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
+      padding-top: 8px;
     }
 
     .clear-toggle input[type="checkbox"] {
@@ -751,8 +769,63 @@
       cursor: pointer;
     }
 
+    .additional-collapsible {
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .additional-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-input);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .additional-toggle-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .additional-chevron {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      transition: transform 0.15s ease;
+    }
+
+    .additional-toggle-btn[aria-expanded="true"] .additional-chevron {
+      transform: rotate(180deg);
+    }
+
+    .additional-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .additional-body.collapsed {
+      display: none;
+    }
+
+    .form-actions-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .submit-btn {
-      margin-top: 10px;
       padding: 12px 24px;
       font-size: 14px;
       background-color: var(--disabled-bg);
@@ -773,6 +846,77 @@
       cursor: not-allowed;
     }
 
+    /* Image Attachment Strip & Previews */
+    .image-control-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .image-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-names-text {
+      font-size: 12px;
+      color: var(--fg-secondary);
+      word-break: break-word;
+    }
+
+    .image-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .image-thumb-card {
+      position: relative;
+      width: 78px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+    }
+
+    .image-thumb-card img {
+      display: block;
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+    }
+
+    .image-thumb-label {
+      font-size: 10px;
+      color: var(--fg-secondary);
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .image-thumb-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background-color: rgba(18, 21, 28, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .image-thumb-remove:hover {
+      background-color: var(--danger);
+    }
+
     /* Dark Confirmation Modal & Inspect Modal */
     .modal-backdrop {
       position: fixed;
@@ -791,7 +935,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
@@ -800,7 +944,7 @@
 
     .inspect-box {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
@@ -865,6 +1009,7 @@
       color: var(--fg-secondary);
       line-height: 1.45;
       margin-bottom: 20px;
+      white-space: pre-line;
     }
 
     .modal-actions {
@@ -1007,6 +1152,11 @@
         grid-template-columns: 1fr;
         gap: 6px;
       }
+
+      .form-label,
+      .clear-toggle {
+        padding-top: 0;
+      }
     }
 
     @media (max-width: 480px) {
@@ -1127,10 +1277,7 @@
 
           <div class="form-row">
             <label class="form-label" for="add-source-select">SOURCE</label>
-            <div class="source-field-group">
-              <select id="add-source-select"></select>
-              <input id="add-source" type="text" list="source-datalist" placeholder="Or type a new source name" />
-            </div>
+            <select id="add-source-select"></select>
             <label class="clear-toggle">
               <input id="clear-source" type="checkbox" />
               <span>Clear after submit</span>
@@ -1138,51 +1285,85 @@
           </div>
 
           <div class="form-row">
-            <label class="form-label" for="add-description">DESCRIPTION</label>
-            <input id="add-description" type="text" placeholder="Optional details or notes" />
+            <label class="form-label" for="add-images-input">IMAGES</label>
+            <div class="image-control-box">
+              <div class="image-picker-row">
+                <input id="add-images-input" type="file" accept="image/*" multiple style="display: none;" />
+                <button id="btn-add-pick-images" class="btn btn-sync" type="button">+ Add Image(s)</button>
+                <span id="add-images-names" class="file-names-text">None attached</span>
+              </div>
+              <div id="add-images-preview" class="image-preview-grid"></div>
+            </div>
             <label class="clear-toggle">
-              <input id="clear-description" type="checkbox" checked />
+              <input id="clear-images" type="checkbox" checked />
               <span>Clear after submit</span>
             </label>
           </div>
 
-          <div class="form-row">
-            <label class="form-label" for="add-seller">SELLER</label>
-            <select id="add-seller"></select>
-            <label class="clear-toggle">
-              <input id="clear-seller" type="checkbox" checked />
-              <span>Clear after submit</span>
-            </label>
+          <div class="additional-collapsible">
+            <button
+              id="toggle-add-additional"
+              class="additional-toggle-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="add-additional-body"
+            >
+              <span>ADDITIONAL</span>
+              <span class="additional-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div id="add-additional-body" class="additional-body collapsed">
+              <div class="form-row">
+                <label class="form-label" for="add-description">DESCRIPTION</label>
+                <textarea id="add-description" rows="4" placeholder="Detailed listing description (condition, features, measurements, flaws...)"></textarea>
+                <label class="clear-toggle">
+                  <input id="clear-description" type="checkbox" checked />
+                  <span>Clear after submit</span>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="add-seller">SELLER</label>
+                <select id="add-seller"></select>
+                <label class="clear-toggle">
+                  <input id="clear-seller" type="checkbox" checked />
+                  <span>Clear after submit</span>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="add-platform">PLATFORM</label>
+                <select id="add-platform"></select>
+                <label class="clear-toggle">
+                  <input id="clear-platform" type="checkbox" checked />
+                  <span>Clear after submit</span>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="add-price">PRICE</label>
+                <input id="add-price" type="text" placeholder="e.g. $45.00 or 45" />
+                <label class="clear-toggle">
+                  <input id="clear-price" type="checkbox" checked />
+                  <span>Clear after submit</span>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="add-status">STATUS</label>
+                <select id="add-status"></select>
+                <label class="clear-toggle">
+                  <input id="clear-status" type="checkbox" checked />
+                  <span>Clear after submit</span>
+                </label>
+              </div>
+            </div>
           </div>
 
-          <div class="form-row">
-            <label class="form-label" for="add-platform">PLATFORM</label>
-            <select id="add-platform"></select>
-            <label class="clear-toggle">
-              <input id="clear-platform" type="checkbox" checked />
-              <span>Clear after submit</span>
-            </label>
+          <div class="form-actions-bar">
+            <button id="btn-submit" class="btn submit-btn" type="submit" disabled>Submit Item</button>
+            <button id="btn-ai-add" class="btn btn-ai" type="button">✦ AI Populate</button>
           </div>
-
-          <div class="form-row">
-            <label class="form-label" for="add-price">PRICE</label>
-            <input id="add-price" type="text" placeholder="e.g. $45.00 or 45" />
-            <label class="clear-toggle">
-              <input id="clear-price" type="checkbox" checked />
-              <span>Clear after submit</span>
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label class="form-label" for="add-status">STATUS</label>
-            <select id="add-status"></select>
-            <label class="clear-toggle">
-              <input id="clear-status" type="checkbox" checked />
-              <span>Clear after submit</span>
-            </label>
-          </div>
-
-          <button id="btn-submit" class="btn submit-btn" type="submit" disabled>Submit Item</button>
         </form>
       </div>
 
@@ -1212,8 +1393,6 @@
           <button id="btn-submit-source" class="btn submit-btn" type="submit" disabled>Submit Source</button>
         </form>
       </div>
-
-      <datalist id="source-datalist"></datalist>
     </section>
 
     <!-- SETTLE TAB -->
@@ -1360,7 +1539,7 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
-    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v5";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v6";
 
     const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
     const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
@@ -1374,6 +1553,9 @@
       items: [],
       sources: []
     };
+
+    // Pending image objects for the Add form: { fileName, mimeType, dataUrl, base64 }
+    let addPendingImages = [];
 
     const settleIncludedMap = new Map();
     const collapsedGroupKeys = new Set();
@@ -1453,6 +1635,16 @@
       return Number.isNaN(num) || num <= 0 ? "" : num;
     }
 
+    function normalizeImageNames(rawImages) {
+      if (Array.isArray(rawImages)) {
+        return rawImages.map((x) => String(x || "").trim()).filter(Boolean);
+      }
+      if (typeof rawImages === "string" && rawImages.trim()) {
+        return rawImages.split(",").map((x) => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
     function findSourceById(sourceId) {
       const normId = normalizeSourceId(sourceId);
       if (normId === "") return null;
@@ -1485,7 +1677,8 @@
             seller: String(item.seller || SELLERS[0]),
             platform: String(item.platform || PLATFORMS[0]),
             price: String(item.price ?? ""),
-            status: String(item.status || STATUSES[0])
+            status: String(item.status || STATUSES[0]),
+            images: normalizeImageNames(item.images)
           };
         });
     }
@@ -1530,7 +1723,7 @@
           existingById.cost = String(cost ?? "0");
           existingById.buyer = buyer || SELLERS[0];
           existingById.settled = Boolean(settled);
-          refreshSourceDatalist();
+          refreshSourceSelect();
           return existingById;
         }
       }
@@ -1544,7 +1737,7 @@
         existingSameNameAndDate.cost = String(cost ?? "0");
         existingSameNameAndDate.buyer = buyer || SELLERS[0];
         existingSameNameAndDate.settled = Boolean(settled);
-        refreshSourceDatalist();
+        refreshSourceSelect();
         return existingSameNameAndDate;
       }
 
@@ -1557,7 +1750,7 @@
         settled: Boolean(settled)
       };
       state.sources.push(newSource);
-      refreshSourceDatalist();
+      refreshSourceSelect();
       return newSource;
     }
 
@@ -1569,50 +1762,21 @@
         .replace(/>/g, "&gt;");
     }
 
-    function refreshSourceDatalist() {
-      const dl = document.getElementById("source-datalist");
+    function refreshSourceSelect() {
       const sel = document.getElementById("add-source-select");
-
-      if (dl) {
-        const uniqueNames = Array.from(new Set(state.sources.map((s) => s.name)));
-        dl.innerHTML = uniqueNames.map((n) => `<option value="${escapeHtmlAttr(n)}"></option>`).join("");
-      }
-
-      if (sel) {
-        const prevVal = sel.value;
-        const options = [
-          { value: "", label: UNASSIGNED_LABEL },
-          ...state.sources.map((s) => ({
-            value: String(s.id),
-            label: getSourceDisplayLabel(s)
-          }))
-        ];
-        sel.innerHTML = options
-          .map((opt) => `<option value="${escapeHtmlAttr(opt.value)}">${escapeHtmlAttr(opt.label)}</option>`)
-          .join("");
-        sel.value = options.some((opt) => opt.value === prevVal) ? prevVal : "";
-      }
-    }
-
-    function resolveAddSourceId() {
-      const typedInput = document.getElementById("add-source");
-      const typed = typedInput ? typedInput.value.trim() : "";
-      if (typed && typed !== UNASSIGNED_LABEL) {
-        const matchingByName = state.sources.find(
-          (s) => s.name.toLowerCase() === typed.toLowerCase()
-        );
-        if (matchingByName) {
-          return matchingByName.id;
-        }
-        const created = createOrUpdateSource({
-          name: typed,
-          date: getTodayIsoDate()
-        });
-        return created ? created.id : "";
-      }
-
-      const sel = document.getElementById("add-source-select");
-      return normalizeSourceId(sel ? sel.value : "");
+      if (!sel) return;
+      const prevVal = sel.value;
+      const options = [
+        { value: "", label: UNASSIGNED_LABEL },
+        ...state.sources.map((s) => ({
+          value: String(s.id),
+          label: getSourceDisplayLabel(s)
+        }))
+      ];
+      sel.innerHTML = options
+        .map((opt) => `<option value="${escapeHtmlAttr(opt.value)}">${escapeHtmlAttr(opt.label)}</option>`)
+        .join("");
+      sel.value = options.some((opt) => opt.value === prevVal) ? prevVal : "";
     }
 
     function saveLocalCache() {
@@ -1639,7 +1803,7 @@
         state.last_id = Math.max(Number.isNaN(storedLast) ? 0 : storedLast, maxExisting);
         state.sources = sources;
         state.items = items;
-        refreshSourceDatalist();
+        refreshSourceSelect();
       } catch (_) {}
     }
 
@@ -1661,7 +1825,7 @@
 
     function renderAllTabs() {
       syncSettleMapWithItems();
-      refreshSourceDatalist();
+      refreshSourceSelect();
       renderViewTable();
       renderSettleTab();
       renderArchivedTable();
@@ -1736,6 +1900,171 @@
       }
     }
 
+    // ==========================================
+    // DRIVE IMAGE UPLOAD, FETCH & AI POPULATE
+    // ==========================================
+    function readFileAsImageRecord(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+          const safeBase = (file.name || "image.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+          const uniqueName = `${Date.now()}_${safeBase}`;
+          resolve({
+            fileName: uniqueName,
+            displayName: file.name || uniqueName,
+            mimeType: file.type || "image/jpeg",
+            dataUrl,
+            base64
+          });
+        };
+        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImageToDrive(imgObj) {
+      const resp = await fetch(WEB_APP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "upload_image",
+          fileName: imgObj.fileName,
+          mimeType: imgObj.mimeType,
+          base64: imgObj.base64
+        })
+      });
+      const rawText = await resp.text();
+      const data = parseJsonSafe(rawText);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || `Failed to upload ${imgObj.fileName} to Drive.`);
+      }
+      return data.fileName || imgObj.fileName;
+    }
+
+    async function fetchImagesFromDrive(fileNames) {
+      const cleanNames = normalizeImageNames(fileNames);
+      if (cleanNames.length === 0) return [];
+      const resp = await fetch(WEB_APP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_images",
+          fileNames: cleanNames
+        })
+      });
+      const rawText = await resp.text();
+      const data = parseJsonSafe(rawText);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || "Failed to load images from Drive.");
+      }
+      return Array.isArray(data.images) ? data.images : [];
+    }
+
+    async function runAiPopulate({ currentName, existingDescription, existingPrice, images }) {
+      const resp = await fetch(WEB_APP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "ai_populate",
+          currentName: String(currentName || "").trim(),
+          existingDescription: String(existingDescription || "").trim(),
+          existingPrice: String(existingPrice || "").trim(),
+          images: (images || []).map((im) => ({
+            mimeType: im.mimeType || "image/jpeg",
+            base64: im.base64 || (im.dataUrl ? im.dataUrl.split(",")[1] : "")
+          }))
+        })
+      });
+      const rawText = await resp.text();
+      const data = parseJsonSafe(rawText);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || "AI request failed.");
+      }
+      return data;
+    }
+
+    function applyAiResultToFields({ aiResult, nameInputEl, descInputEl, priceInputEl, onAfterNameApplied }) {
+      if (aiResult.description) {
+        descInputEl.value = aiResult.description;
+      }
+      if (aiResult.price) {
+        priceInputEl.value = aiResult.price;
+      }
+
+      const prevName = nameInputEl.value.trim();
+      const suggestedName = String(aiResult.nameSuggestion || "").trim();
+
+      const finish = () => {
+        if (typeof onAfterNameApplied === "function") onAfterNameApplied();
+      };
+
+      if (suggestedName && suggestedName.toLowerCase() !== prevName.toLowerCase()) {
+        const msg = prevName
+          ? `Current name: "${prevName}"\nSuggested name: "${suggestedName}"\n\nReplace the current name with this suggestion?`
+          : `Suggested name: "${suggestedName}"\n\nUse this suggested name?`;
+
+        openConfirmModal(
+          "Suggested Item Name",
+          msg,
+          "Apply Name",
+          "btn-settle",
+          () => {
+            nameInputEl.value = suggestedName;
+            finish();
+          }
+        );
+      } else {
+        finish();
+      }
+    }
+
+    function renderAddImagesUI() {
+      const namesEl = document.getElementById("add-images-names");
+      const gridEl = document.getElementById("add-images-preview");
+      if (!namesEl || !gridEl) return;
+
+      if (addPendingImages.length === 0) {
+        namesEl.textContent = "None attached";
+        gridEl.innerHTML = "";
+        return;
+      }
+
+      namesEl.textContent = addPendingImages.map((im) => im.displayName || im.fileName).join(", ");
+      gridEl.innerHTML = "";
+      addPendingImages.forEach((im, idx) => {
+        const card = document.createElement("div");
+        card.className = "image-thumb-card";
+
+        const img = document.createElement("img");
+        img.src = im.dataUrl;
+        img.alt = im.displayName || im.fileName;
+        card.appendChild(img);
+
+        const lbl = document.createElement("div");
+        lbl.className = "image-thumb-label";
+        lbl.textContent = im.displayName || im.fileName;
+        card.appendChild(lbl);
+
+        const remBtn = document.createElement("button");
+        remBtn.type = "button";
+        remBtn.className = "image-thumb-remove";
+        remBtn.textContent = "×";
+        remBtn.title = "Remove image";
+        remBtn.addEventListener("click", () => {
+          addPendingImages.splice(idx, 1);
+          renderAddImagesUI();
+        });
+        card.appendChild(remBtn);
+
+        gridEl.appendChild(card);
+      });
+    }
+
     function getNextId() {
       state.last_id += 1;
       return state.last_id;
@@ -1771,10 +2100,10 @@
       srcBuyer.innerHTML = SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
 
       document.getElementById("src-date").value = getTodayIsoDate();
-      refreshSourceDatalist();
+      refreshSourceSelect();
     }
 
-    function setupCollapsible(btnId, bodyId) {
+    function setupCollapsible(btnId, bodyId, collapsedClass = "collapsed") {
       const btn = document.getElementById(btnId);
       const body = document.getElementById(bodyId);
       if (!btn || !body) return;
@@ -1782,7 +2111,7 @@
         const expanded = btn.getAttribute("aria-expanded") === "true";
         const nextExpanded = !expanded;
         btn.setAttribute("aria-expanded", String(nextExpanded));
-        body.classList.toggle("collapsed", !nextExpanded);
+        body.classList.toggle(collapsedClass, !nextExpanded);
       });
     }
 
@@ -2153,7 +2482,8 @@
               seller: item.seller,
               platform: item.platform,
               price: item.price,
-              status: item.status
+              status: item.status,
+              images: [...(item.images || [])]
             };
             state.items.push(copy);
             renderAllTabs();
@@ -2526,14 +2856,14 @@
     }
 
     // ==========================================
-    // INSPECT WINDOW (ITEM & SOURCE)
+    // INSPECT WINDOW (ITEM & SOURCE + LAZY IMAGES + AI)
     // ==========================================
     function closeInspectModal() {
       document.getElementById("inspect-modal").classList.remove("open");
       document.getElementById("inspect-form").innerHTML = "";
     }
 
-    function openItemInspectModal(item) {
+    async function openItemInspectModal(item) {
       const form = document.getElementById("inspect-form");
       document.getElementById("inspect-title").textContent = `Inspect Item #${item.id}`;
 
@@ -2545,6 +2875,8 @@
         }))
       ];
       const currentSourceIdStr = String(normalizeSourceId(item.source_id));
+      let inspectImages = []; // { fileName, mimeType, dataUrl, base64, isNew }
+      const existingNames = normalizeImageNames(item.images);
 
       form.innerHTML = `
         <div class="inspect-field">
@@ -2559,7 +2891,7 @@
         </div>
         <div class="inspect-field">
           <label for="insp-item-desc">DESCRIPTION</label>
-          <input id="insp-item-desc" type="text" value="${escapeHtmlAttr(item.description)}" />
+          <textarea id="insp-item-desc" rows="4">${escapeHtmlAttr(item.description)}</textarea>
         </div>
         <div class="inspect-field">
           <label for="insp-item-seller">SELLER</label>
@@ -2583,11 +2915,121 @@
             ${STATUSES.map((st) => `<option value="${st}" ${item.status === st ? "selected" : ""}>${st}</option>`).join("")}
           </select>
         </div>
+        <div class="inspect-field">
+          <label>IMAGES (DRIVE)</label>
+          <div class="image-control-box">
+            <div class="image-picker-row">
+              <input id="insp-images-input" type="file" accept="image/*" multiple style="display: none;" />
+              <button id="btn-insp-pick-images" class="btn btn-sync" type="button">+ Add Image(s)</button>
+              <span id="insp-images-status" class="file-names-text">${existingNames.length ? "Loading from Drive..." : "No images"}</span>
+            </div>
+            <div id="insp-images-preview" class="image-preview-grid"></div>
+          </div>
+        </div>
         <div class="modal-actions">
+          <button type="button" class="btn btn-ai" id="btn-ai-inspect">✦ AI Populate</button>
           <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
           <button type="submit" class="btn btn-settle">Save Changes</button>
         </div>
       `;
+
+      document.getElementById("inspect-modal").classList.add("open");
+
+      const statusTextEl = document.getElementById("insp-images-status");
+      const previewGridEl = document.getElementById("insp-images-preview");
+      const fileInputEl = document.getElementById("insp-images-input");
+      const pickBtnEl = document.getElementById("btn-insp-pick-images");
+
+      const renderInspectThumbs = () => {
+        statusTextEl.textContent = inspectImages.length
+          ? inspectImages.map((im) => im.fileName).join(", ")
+          : "No images";
+        previewGridEl.innerHTML = "";
+        inspectImages.forEach((im, idx) => {
+          const card = document.createElement("div");
+          card.className = "image-thumb-card";
+
+          const img = document.createElement("img");
+          img.src = im.dataUrl;
+          img.alt = im.fileName;
+          card.appendChild(img);
+
+          const lbl = document.createElement("div");
+          lbl.className = "image-thumb-label";
+          lbl.textContent = im.fileName;
+          card.appendChild(lbl);
+
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "image-thumb-remove";
+          remBtn.textContent = "×";
+          remBtn.title = "Remove image";
+          remBtn.addEventListener("click", () => {
+            inspectImages.splice(idx, 1);
+            renderInspectThumbs();
+          });
+          card.appendChild(remBtn);
+
+          previewGridEl.appendChild(card);
+        });
+      };
+
+      // Lazy load images only when Inspect opens
+      if (existingNames.length > 0) {
+        showLoading("Loading images from Google Drive...");
+        try {
+          const loaded = await fetchImagesFromDrive(existingNames);
+          inspectImages = loaded.map((l) => ({
+            fileName: l.fileName,
+            mimeType: l.mimeType || "image/jpeg",
+            dataUrl: l.dataUrl,
+            base64: l.base64,
+            isNew: false
+          }));
+          renderInspectThumbs();
+        } catch (err) {
+          statusTextEl.textContent = `Could not load images: ${err.message}`;
+        } finally {
+          hideLoading();
+        }
+      }
+
+      pickBtnEl.addEventListener("click", () => fileInputEl.click());
+      fileInputEl.addEventListener("change", async () => {
+        const files = Array.from(fileInputEl.files || []);
+        for (const f of files) {
+          const rec = await readFileAsImageRecord(f);
+          inspectImages.push({ ...rec, isNew: true });
+        }
+        fileInputEl.value = "";
+        renderInspectThumbs();
+      });
+
+      document.getElementById("btn-ai-inspect").addEventListener("click", async () => {
+        const nameEl = document.getElementById("insp-item-name");
+        const descEl = document.getElementById("insp-item-desc");
+        const priceEl = document.getElementById("insp-item-price");
+
+        showLoading("Asking AI to analyze item & photos...");
+        try {
+          const aiData = await runAiPopulate({
+            currentName: nameEl.value,
+            existingDescription: descEl.value,
+            existingPrice: priceEl.value,
+            images: inspectImages
+          });
+          applyAiResultToFields({
+            aiResult: aiData,
+            nameInputEl: nameEl,
+            descInputEl: descEl,
+            priceInputEl: priceEl
+          });
+        } catch (err) {
+          alert(`AI Populate failed: ${err.message}`);
+        } finally {
+          hideLoading();
+        }
+      });
 
       document.getElementById("insp-cancel-btn").addEventListener("click", closeInspectModal);
 
@@ -2600,6 +3042,21 @@
         }
         const selectedSourceId = normalizeSourceId(document.getElementById("insp-item-source-select").value);
 
+        const finalImageNames = [];
+        for (const im of inspectImages) {
+          if (im.isNew && im.base64) {
+            showLoading(`Uploading ${im.fileName} to Drive...`);
+            try {
+              const savedName = await uploadImageToDrive(im);
+              finalImageNames.push(savedName);
+            } finally {
+              hideLoading();
+            }
+          } else if (im.fileName) {
+            finalImageNames.push(im.fileName);
+          }
+        }
+
         item.name = nextName;
         item.source_id = selectedSourceId;
         item.description = document.getElementById("insp-item-desc").value.trim();
@@ -2607,13 +3064,12 @@
         item.platform = document.getElementById("insp-item-platform").value;
         item.price = document.getElementById("insp-item-price").value.trim();
         item.status = document.getElementById("insp-item-status").value;
+        item.images = finalImageNames;
 
         closeInspectModal();
         renderAllTabs();
         await persistToSheet();
       };
-
-      document.getElementById("inspect-modal").classList.add("open");
     }
 
     function openSourceInspectModal(srcRecord) {
@@ -2709,7 +3165,8 @@
       const tabs = [
         { btnId: "nav-view", secId: "tab-view", onShow: renderViewTable },
         { btnId: "nav-add", secId: "tab-add", onShow: () => {
-          refreshSourceDatalist();
+          refreshSourceSelect();
+          renderAddImagesUI();
           if (!document.getElementById("src-date").value) {
             document.getElementById("src-date").value = getTodayIsoDate();
           }
@@ -2752,7 +3209,7 @@
             document.getElementById("src-date").value = getTodayIsoDate();
           }
         } else {
-          refreshSourceDatalist();
+          refreshSourceSelect();
         }
       };
 
@@ -2763,26 +3220,16 @@
     function setupAddForms() {
       const nameInput = document.getElementById("add-name");
       const sourceSelect = document.getElementById("add-source-select");
-      const sourceInput = document.getElementById("add-source");
+      const imagesInput = document.getElementById("add-images-input");
+      const pickImagesBtn = document.getElementById("btn-add-pick-images");
       const descInput = document.getElementById("add-description");
       const sellerSelect = document.getElementById("add-seller");
       const platformSelect = document.getElementById("add-platform");
       const priceInput = document.getElementById("add-price");
       const statusSelect = document.getElementById("add-status");
       const submitBtn = document.getElementById("btn-submit");
+      const aiAddBtn = document.getElementById("btn-ai-add");
       const form = document.getElementById("add-form");
-
-      sourceInput.addEventListener("input", () => {
-        if (sourceInput.value.trim()) {
-          sourceSelect.value = "";
-        }
-      });
-
-      sourceSelect.addEventListener("change", () => {
-        if (sourceSelect.value !== "") {
-          sourceInput.value = "";
-        }
-      });
 
       const updateItemSubmitState = () => {
         const hasName = nameInput.value.trim().length > 0;
@@ -2793,12 +3240,57 @@
       nameInput.addEventListener("input", updateItemSubmitState);
       updateItemSubmitState();
 
+      pickImagesBtn.addEventListener("click", () => imagesInput.click());
+      imagesInput.addEventListener("change", async () => {
+        const files = Array.from(imagesInput.files || []);
+        for (const f of files) {
+          const rec = await readFileAsImageRecord(f);
+          addPendingImages.push(rec);
+        }
+        imagesInput.value = "";
+        renderAddImagesUI();
+      });
+
+      aiAddBtn.addEventListener("click", async () => {
+        showLoading("Asking AI to analyze item & photos...");
+        try {
+          const aiData = await runAiPopulate({
+            currentName: nameInput.value,
+            existingDescription: descInput.value,
+            existingPrice: priceInput.value,
+            images: addPendingImages
+          });
+          applyAiResultToFields({
+            aiResult: aiData,
+            nameInputEl: nameInput,
+            descInputEl: descInput,
+            priceInputEl: priceInput,
+            onAfterNameApplied: updateItemSubmitState
+          });
+        } catch (err) {
+          alert(`AI Populate failed: ${err.message}`);
+        } finally {
+          hideLoading();
+        }
+      });
+
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const nameVal = nameInput.value.trim();
         if (!nameVal) return;
 
-        const chosenSourceId = resolveAddSourceId();
+        const chosenSourceId = normalizeSourceId(sourceSelect.value);
+        const savedImageNames = [];
+
+        for (const im of addPendingImages) {
+          showLoading(`Uploading ${im.fileName} to Drive...`);
+          try {
+            const uploadedName = await uploadImageToDrive(im);
+            savedImageNames.push(uploadedName);
+          } finally {
+            hideLoading();
+          }
+        }
 
         const newItem = {
           id: getNextId(),
@@ -2808,15 +3300,19 @@
           seller: sellerSelect.value,
           platform: platformSelect.value,
           price: priceInput.value.trim(),
-          status: statusSelect.value
+          status: statusSelect.value,
+          images: savedImageNames
         };
 
         state.items.push(newItem);
 
         if (document.getElementById("clear-name").checked) nameInput.value = "";
         if (document.getElementById("clear-source").checked) {
-          sourceInput.value = "";
           sourceSelect.value = "";
+        }
+        if (document.getElementById("clear-images").checked) {
+          addPendingImages = [];
+          renderAddImagesUI();
         }
         if (document.getElementById("clear-description").checked) descInput.value = "";
         if (document.getElementById("clear-seller").checked) sellerSelect.value = SELLERS[0];
@@ -2882,11 +3378,13 @@
     function init() {
       try {
         populateSelects();
-        setupCollapsible("toggle-view-filters", "view-filter-body");
-        setupCollapsible("toggle-arch-filters", "arch-filter-body");
+        setupCollapsible("toggle-view-filters", "view-filter-body", "collapsed");
+        setupCollapsible("toggle-arch-filters", "arch-filter-body", "collapsed");
+        setupCollapsible("toggle-add-additional", "add-additional-body", "collapsed");
         updateFilterSummaries();
         setupTabs();
         setupAddForms();
+        renderAddImagesUI();
 
         document.getElementById("filter-seller").addEventListener("change", renderViewTable);
         document.getElementById("filter-platform").addEventListener("change", renderViewTable);
