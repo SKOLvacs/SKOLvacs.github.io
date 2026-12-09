@@ -1379,7 +1379,7 @@
           <div>
             <strong>Settlement Balance</strong>
             <div style="font-size: 12px; color: var(--fg-secondary); margin-top: 2px;">
-              Settles full source costs (even if profit goes negative) and splits source costs &amp; profits only among each source's contributors.
+              Seller keeps 50% of each sale (rounded); remainder splits evenly among other source contributors. Source costs split across contributors and settle in full even if profit is negative.
             </div>
           </div>
           <button id="btn-all-settled" class="btn btn-settle" type="button">All Settled</button>
@@ -1479,7 +1479,7 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
-    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v10";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v11";
 
     const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
     const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
@@ -2467,37 +2467,36 @@
     }
 
     // ==========================================
-    // SETTLE TAB LOGIC (FULL SOURCE COST + CONTRIBUTORS)
+    // SETTLE TAB LOGIC
     // ==========================================
-    function roundToNearestMultiple(value, divisor) {
-      if (divisor <= 0) return Math.round(value);
-      return Math.round(value / divisor) * divisor;
-    }
-
     function calculateSettlement(includedSoldItems, markSourcesSettled = false) {
       let totalSales = 0;
       let totalSourceCost = 0;
       let netProfit = 0;
       let unassignedCount = 0;
 
-      const netBalance = {};
-      const collectedBySeller = {};
+      const currentCash = {};
+      const desiredBalance = {};
       const settledSourceNames = [];
 
       for (const s of VALID_SELLERS) {
-        netBalance[s] = 0;
-        collectedBySeller[s] = 0;
+        currentCash[s] = 0;
+        desiredBalance[s] = 0;
       }
 
+      // 1. Source costs: buyer paid cash out; contributors share the cost equally (rounded)
       for (const src of state.sources) {
         if (src.settled) continue;
         const cost = Math.round(parsePrice(src.cost));
         const contributors = getActiveContributors(src);
-        const shareCost = cost / contributors.length;
+        const perContributorCost = contributors.length > 0 ? Math.round(cost / contributors.length) : 0;
 
         totalSourceCost += cost;
+        if (VALID_SELLERS.includes(src.buyer)) {
+          currentCash[src.buyer] -= cost;
+        }
         for (const c of contributors) {
-          netBalance[c] -= shareCost;
+          desiredBalance[c] -= perContributorCost;
         }
 
         if (markSourcesSettled) {
@@ -2506,12 +2505,14 @@
         }
       }
 
+      // 2. Included sold items: seller collected cash in; seller keeps 50% (rounded),
+      // remaining amount splits evenly (rounded) among other source contributors
       for (const item of includedSoldItems) {
         const itemPrice = Math.round(parsePrice(item.price));
         totalSales += itemPrice;
 
         if (VALID_SELLERS.includes(item.seller)) {
-          collectedBySeller[item.seller] += itemPrice;
+          currentCash[item.seller] += itemPrice;
         }
 
         const srcRecord = findSourceById(item.source_id);
@@ -2522,38 +2523,52 @@
           continue;
         }
 
-        const roundedPool = roundToNearestMultiple(itemPrice, contributors.length);
-        const perContributor = roundedPool / contributors.length;
+        const sellerIsContributor = VALID_SELLERS.includes(item.seller) && contributors.includes(item.seller);
+        if (sellerIsContributor) {
+          const sellerShare = Math.round(itemPrice * 0.5);
+          const otherContributors = contributors.filter((c) => c !== item.seller);
+          const remaining = itemPrice - sellerShare;
+          const perOther = otherContributors.length > 0 ? Math.round(remaining / otherContributors.length) : 0;
 
-        for (const c of contributors) {
-          netBalance[c] += perContributor;
+          desiredBalance[item.seller] += sellerShare;
+          for (const other of otherContributors) {
+            desiredBalance[other] += perOther;
+          }
+        } else {
+          const perContributor = Math.round(itemPrice / contributors.length);
+          for (const c of contributors) {
+            desiredBalance[c] += perContributor;
+          }
         }
       }
 
       netProfit = totalSales - totalSourceCost;
 
-      const debtors = [];
-      const creditors = [];
+      // 3. Payouts: delta = desired - current. Negative delta = pays out; positive delta = receives.
+      const payers = [];
+      const receivers = [];
       for (const person of VALID_SELLERS) {
-        const bal = Math.round(netBalance[person] || 0);
-        if (bal < 0) debtors.push({ person, amount: Math.abs(bal) });
-        else if (bal > 0) creditors.push({ person, amount: bal });
+        const cur = Math.round(currentCash[person] || 0);
+        const des = Math.round(desiredBalance[person] || 0);
+        const diff = des - cur;
+        if (diff < 0) payers.push({ person, amount: Math.abs(diff) });
+        else if (diff > 0) receivers.push({ person, amount: diff });
       }
 
       const transfers = [];
-      let dIdx = 0;
-      let cIdx = 0;
-      while (dIdx < debtors.length && cIdx < creditors.length) {
-        const d = debtors[dIdx];
-        const c = creditors[cIdx];
-        const pay = Math.min(d.amount, c.amount);
+      let pIdx = 0;
+      let rIdx = 0;
+      while (pIdx < payers.length && rIdx < receivers.length) {
+        const p = payers[pIdx];
+        const r = receivers[rIdx];
+        const pay = Math.min(p.amount, r.amount);
         if (pay > 0) {
-          transfers.push({ from: d.person, to: c.person, amount: pay });
+          transfers.push({ from: p.person, to: r.person, amount: pay });
         }
-        d.amount -= pay;
-        c.amount -= pay;
-        if (d.amount === 0) dIdx += 1;
-        if (c.amount === 0) cIdx += 1;
+        p.amount -= pay;
+        r.amount -= pay;
+        if (p.amount === 0) pIdx += 1;
+        if (r.amount === 0) rIdx += 1;
       }
 
       return {
@@ -2562,8 +2577,8 @@
         netProfit,
         unassignedCount,
         settledSourceNames,
-        collectedBySeller,
-        netBalance,
+        currentCash,
+        desiredBalance,
         transfers
       };
     }
@@ -2609,6 +2624,24 @@
 
       const breakdownEl = document.getElementById("settle-breakdown");
 
+      const transferLines = calc.transfers.map((t) => `
+        <li>
+          <span><strong>${t.from}</strong> &rArr; <strong>${t.to}</strong></span>
+          <span class="amount-badge profit-pos">${formatCurrency(t.amount)}</span>
+        </li>
+      `);
+
+      const balanceLines = VALID_SELLERS.map((person) => {
+        const cur = Math.round(calc.currentCash[person] || 0);
+        const des = Math.round(calc.desiredBalance[person] || 0);
+        return `
+          <li>
+            <span><strong>${person}</strong> <span style="color: var(--fg-secondary); font-size: 11px;">(Now ${formatCurrency(cur)})</span></span>
+            <span class="amount-badge ${profitColorClass(des)}">Desired ${formatCurrency(des)}</span>
+          </li>
+        `;
+      });
+
       const sourceLines = state.sources.map((src) => {
         const iconHtml = src.settled
           ? `<span class="settled-icon-settled" title="Settled">✓</span>`
@@ -2627,38 +2660,18 @@
         `;
       });
 
-      const transferLines = [];
-      for (const t of calc.transfers) {
-        transferLines.push(`
-          <li>
-            <span><strong>${t.from}</strong> pays <strong>${t.to}</strong></span>
-            <span class="amount-badge profit-pos">${formatCurrency(t.amount)}</span>
-          </li>
-        `);
-      }
-
-      const memberNetLines = VALID_SELLERS.map((person) => {
-        const bal = Math.round(calc.netBalance[person] || 0);
-        return `
-          <li>
-            <span><strong>${person}</strong> net position</span>
-            <span class="amount-badge ${profitColorClass(bal)}">${formatCurrency(bal)}</span>
-          </li>
-        `;
-      });
-
       breakdownEl.innerHTML = `
+        <div class="settle-panel">
+          <div class="settle-panel-title">Payouts &amp; Totals</div>
+          <ul class="settle-list">
+            ${transferLines.length > 0 ? transferLines.join("") : "<li><span style='color: var(--fg-secondary);'>No payouts needed.</span></li>"}
+            ${balanceLines.join("")}
+          </ul>
+        </div>
         <div class="settle-panel">
           <div class="settle-panel-title">Sources &amp; Contributors</div>
           <ul class="settle-list">
             ${sourceLines.length > 0 ? sourceLines.join("") : "<li><span style='color: var(--fg-secondary);'>No sources created yet.</span></li>"}
-          </ul>
-        </div>
-        <div class="settle-panel">
-          <div class="settle-panel-title">Transfers &amp; Contributor Net Balances</div>
-          <ul class="settle-list">
-            ${transferLines.join("")}
-            ${memberNetLines.join("")}
           </ul>
         </div>
       `;
