@@ -10,10 +10,8 @@
       --bg-sidebar: #181c26;
       --bg-surface: #1e2430;
       --bg-input: #252c3b;
-      --bg-hover: #2a3242;
-      --bg-selected: #2563eb;
+      --bg-hover: #2c3548;
       --border-subtle: #30384b;
-      --row-divider: #3b465e;
       --fg-primary: #f1f5f9;
       --fg-secondary: #94a3b8;
       --accent: #3b82f6;
@@ -26,11 +24,11 @@
       --disabled-bg: #283040;
       --disabled-fg: #64748b;
 
-      --status-not-listed: #161920;
-      --status-listed: #262e3d;
-      --status-pending: #332d19;
-      --status-sold: #172c24;
-      --status-archived: #1b1d28;
+      --status-not-listed: #191d26;
+      --status-listed: #243046;
+      --status-pending: #362f18;
+      --status-sold: #162e25;
+      --status-archived: #1c1f2b;
       --source-row-bg: #222938;
     }
 
@@ -60,7 +58,6 @@
       flex-direction: row;
       overflow-x: hidden;
       overflow-y: visible;
-      touch-action: pan-y;
     }
 
     .sidebar {
@@ -210,7 +207,6 @@
       cursor: not-allowed;
     }
 
-    /* Sub-tabs inside ADD */
     .subtab-bar {
       display: inline-flex;
       gap: 8px;
@@ -232,7 +228,6 @@
       background: transparent;
       color: var(--fg-secondary);
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .subtab-btn:hover {
@@ -249,7 +244,6 @@
       display: none;
     }
 
-    /* Collapsible Filter Panel */
     .filter-collapsible {
       margin-bottom: 12px;
     }
@@ -269,7 +263,6 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .filter-toggle-btn:hover {
@@ -283,8 +276,6 @@
       color: var(--fg-secondary);
       margin-left: auto;
       margin-right: 6px;
-      text-transform: none;
-      letter-spacing: 0;
     }
 
     .filter-chevron {
@@ -305,7 +296,6 @@
       display: none;
     }
 
-    /* Controls Card */
     .card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -353,7 +343,7 @@
     }
 
     textarea {
-      min-height: 110px;
+      min-height: 115px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -369,84 +359,55 @@
     .hint {
       font-size: 12px;
       color: var(--fg-secondary);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    /* Table - Fits cleanly with zero horizontal scroll */
-    .table-wrap {
+    .source-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .source-section {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      width: 100%;
-      overflow-x: hidden;
-      overflow-y: visible;
+      overflow: hidden;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    th {
-      background-color: var(--bg-input);
-      color: var(--fg-primary);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border-subtle);
-      word-break: break-word;
-    }
-
-    td {
-      padding: 8px;
-      border-bottom: 1px solid var(--row-divider);
-      font-size: 13px;
-      vertical-align: middle;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-
-    tr.source-row {
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: pointer;
-    }
-
-    tr.source-row td {
-      background-color: var(--source-row-bg);
-      color: var(--fg-primary);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 9px 10px;
-      border-top: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    tr.source-row:hover td {
-      background-color: var(--bg-hover);
-    }
-
-    .source-header-inner {
+    .source-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      width: 100%;
+      gap: 10px;
+      background-color: var(--source-row-bg);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .source-section.collapsed .source-header {
+      border-bottom: none;
+    }
+
+    .source-header:hover {
+      background-color: var(--bg-hover);
     }
 
     .source-title-wrap {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
       min-width: 0;
     }
 
     .source-name-text {
       font-weight: 700;
+      font-size: 13px;
       color: var(--fg-primary);
     }
 
@@ -454,7 +415,16 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--fg-secondary);
-      white-space: nowrap;
+    }
+
+    .source-count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 2px 8px;
     }
 
     .source-toggle-btn {
@@ -462,13 +432,11 @@
       color: var(--fg-primary);
       border: 1px solid var(--border-subtle);
       border-radius: 5px;
-      padding: 3px 8px;
-      font-size: 11px;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      line-height: 1.2;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .source-toggle-btn:hover {
@@ -477,47 +445,78 @@
       color: #ffffff;
     }
 
-    tr.item-row {
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: pointer;
+    .square-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 12px;
+      padding: 14px;
     }
 
-    tr.item-row.collapsed-group {
+    .source-section.collapsed .square-grid {
       display: none;
     }
 
-    tr.status-not-listed td { background-color: var(--status-not-listed); }
-    tr.status-listed td { background-color: var(--status-listed); }
-    tr.status-pending td { background-color: var(--status-pending); }
-    tr.status-sold td { background-color: var(--status-sold); }
-    tr.status-archived td { background-color: var(--status-archived); }
-    tr.row-excluded td { opacity: 0.45; }
+    .item-square-btn {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      text-align: left;
+      cursor: pointer;
+      color: var(--fg-primary);
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
 
-    tr.item-row:hover td {
+    .item-square-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
       filter: brightness(1.12);
     }
 
-    .indented-cell {
-      padding-left: 10px !important;
+    .item-square-btn.status-not-listed { background-color: var(--status-not-listed); }
+    .item-square-btn.status-listed { background-color: var(--status-listed); border-color: #3b5998; }
+    .item-square-btn.status-pending { background-color: var(--status-pending); border-color: #785d17; }
+    .item-square-btn.status-sold { background-color: var(--status-sold); border-color: #1e6b4d; }
+    .item-square-btn.status-archived { background-color: var(--status-archived); }
+    .item-square-btn.row-excluded { opacity: 0.45; }
+
+    .square-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 22px;
     }
 
-    .cell-name {
-      line-height: 1.3;
-      white-space: normal;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
-
-    .cell-price {
-      font-weight: 600;
+    .square-status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--fg-primary);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+
+    .square-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
     }
 
     .icon-btn {
-      background: transparent;
+      background: rgba(18, 21, 28, 0.65);
       color: var(--fg-secondary);
       border: none;
       border-radius: 4px;
@@ -526,42 +525,47 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .icon-btn.delete:hover {
-      background-color: var(--bg-input);
-      color: var(--danger);
+      background-color: var(--danger);
+      color: #ffffff;
     }
 
     .icon-btn.dup:hover {
-      background-color: var(--bg-input);
-      color: var(--accent);
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
-    .actions-cell {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-wrap: nowrap;
+    .square-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--fg-primary);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+      margin: auto 0;
     }
 
-    /* Stacked Multi-Line Status Cell: current status on top, buttons below */
-    .status-cell-stack {
+    .square-bottom {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .status-label {
-      font-weight: 700;
-      font-size: 11px;
-      line-height: 1.2;
-      color: var(--fg-primary);
+    .square-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-action-group {
@@ -572,16 +576,15 @@
     }
 
     .status-action-btn {
-      border: 1px solid var(--border-subtle);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 4px;
       padding: 3px 6px;
       font-size: 10px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
       cursor: pointer;
-      background-color: var(--bg-input);
+      background-color: rgba(30, 41, 59, 0.9);
       color: var(--fg-primary);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
 
@@ -602,9 +605,9 @@
       height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    /* Settled Status Icons */
     .settled-icon-unsettled {
       color: var(--danger);
       font-weight: 800;
@@ -617,7 +620,6 @@
       font-size: 14px;
     }
 
-    /* Settle Summary Panel */
     .settle-summary-card {
       margin-bottom: 14px;
       padding: 18px;
@@ -720,7 +722,6 @@
       padding: 8px 12px;
     }
 
-    /* Add Form & Additional Expandable Region */
     .add-card {
       max-width: 780px;
       width: 100%;
@@ -789,7 +790,6 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .additional-toggle-btn:hover {
@@ -846,18 +846,10 @@
       cursor: not-allowed;
     }
 
-    /* Image Attachment Strip & Previews */
     .image-control-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
-    }
-
-    .image-picker-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
     .file-names-text {
@@ -874,8 +866,7 @@
     }
 
     .image-thumb-card {
-      position: relative;
-      width: 78px;
+      width: 84px;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid var(--border-subtle);
@@ -884,40 +875,20 @@
 
     .image-thumb-card img {
       display: block;
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       object-fit: cover;
     }
 
     .image-thumb-label {
       font-size: 10px;
       color: var(--fg-secondary);
-      padding: 2px 4px;
+      padding: 3px 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .image-thumb-remove {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: none;
-      background-color: rgba(18, 21, 28, 0.85);
-      color: #ffffff;
-      font-size: 11px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .image-thumb-remove:hover {
-      background-color: var(--danger);
-    }
-
-    /* Dark Confirmation Modal & Inspect Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1037,18 +1008,16 @@
       background-color: var(--danger-hover);
     }
 
-    /* Blocking Loading Overlay */
     .loading-overlay {
       position: fixed;
       inset: 0;
-      background-color: rgba(12, 15, 22, 0.78);
+      background-color: rgba(12, 15, 22, 0.82);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 14px;
       z-index: 100;
-      backdrop-filter: blur(2px);
     }
 
     .loading-overlay.open {
@@ -1075,22 +1044,9 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Mobile Responsiveness */
     @media (max-width: 768px) {
-      html {
-        height: auto;
-        min-height: 100%;
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-      }
-
       body {
         flex-direction: column;
-        height: auto;
-        min-height: 100%;
-        overflow-y: visible;
-        overflow-x: hidden;
       }
 
       .sidebar {
@@ -1119,27 +1075,24 @@
 
       .main-area {
         padding: 12px 10px 120px 10px;
-        overflow: visible;
       }
 
-      th {
-        padding: 8px 5px;
-        font-size: 10px;
+      .square-grid {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 10px;
+        padding: 10px;
       }
 
-      td {
-        padding: 7px 5px;
+      .item-square-btn {
+        padding: 9px;
+      }
+
+      .square-name {
         font-size: 12px;
       }
 
-      .indented-cell {
-        padding-left: 5px !important;
-      }
-
-      .icon-btn {
-        width: 20px;
-        height: 20px;
-        font-size: 11px;
+      .square-price {
+        font-size: 13px;
       }
 
       .filters-grid,
@@ -1229,27 +1182,9 @@
         </div>
       </div>
 
-      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Press and hold any row to inspect/edit</p>
+      <p class="hint">Tap ▾/▸ on a source header to expand/collapse · Tap or press-and-hold an item button to inspect/edit</p>
 
-      <div class="table-wrap">
-        <table id="inventory-table">
-          <colgroup>
-            <col style="width: 52px;" />
-            <col style="width: 38%;" />
-            <col style="width: 44%; min-width: 108px;" />
-            <col style="width: 18%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th></th>
-              <th>NAME</th>
-              <th>STATUS</th>
-              <th>PRICE</th>
-            </tr>
-          </thead>
-          <tbody id="inventory-tbody"></tbody>
-        </table>
-      </div>
+      <div id="inventory-grid-container" class="source-groups-stack"></div>
     </section>
 
     <!-- ADD TAB -->
@@ -1280,22 +1215,6 @@
             <select id="add-source-select"></select>
             <label class="clear-toggle">
               <input id="clear-source" type="checkbox" />
-              <span>Clear after submit</span>
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label class="form-label" for="add-images-input">IMAGES</label>
-            <div class="image-control-box">
-              <div class="image-picker-row">
-                <input id="add-images-input" type="file" accept="image/*" multiple style="display: none;" />
-                <button id="btn-add-pick-images" class="btn btn-sync" type="button">+ Add Image(s)</button>
-                <span id="add-images-names" class="file-names-text">None attached</span>
-              </div>
-              <div id="add-images-preview" class="image-preview-grid"></div>
-            </div>
-            <label class="clear-toggle">
-              <input id="clear-images" type="checkbox" checked />
               <span>Clear after submit</span>
             </label>
           </div>
@@ -1418,27 +1337,9 @@
         <div id="settle-breakdown" class="settle-columns"></div>
       </div>
 
-      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Toggle checkboxes to include/exclude sold items</p>
+      <p class="hint">Tap ▾/▸ on a source header to expand/collapse · Toggle checkboxes to include/exclude sold items</p>
 
-      <div class="table-wrap">
-        <table id="settle-table">
-          <colgroup>
-            <col style="width: 52px;" />
-            <col style="width: 42%;" />
-            <col style="width: 20%;" />
-            <col style="width: 38%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th style="text-align: center;">IN</th>
-              <th>NAME</th>
-              <th>PRICE</th>
-              <th>STATUS</th>
-            </tr>
-          </thead>
-          <tbody id="settle-tbody"></tbody>
-        </table>
-      </div>
+      <div id="settle-grid-container" class="source-groups-stack"></div>
     </section>
 
     <!-- ARCHIVED TAB -->
@@ -1486,25 +1387,9 @@
         </div>
       </div>
 
-      <p class="hint">Tap ▾/▸ on a source row to expand/collapse · Press and hold any row to inspect/edit.</p>
+      <p class="hint">Tap ▾/▸ on a source header to expand/collapse · Tap or press-and-hold an item button to inspect/edit.</p>
 
-      <div class="table-wrap">
-        <table id="archived-table">
-          <colgroup>
-            <col style="width: 48%;" />
-            <col style="width: 22%;" />
-            <col style="width: 30%;" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th>NAME</th>
-              <th>PRICE</th>
-              <th>STATUS</th>
-            </tr>
-          </thead>
-          <tbody id="archived-tbody"></tbody>
-        </table>
-      </div>
+      <div id="archived-grid-container" class="source-groups-stack"></div>
     </section>
   </main>
 
@@ -1539,7 +1424,7 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
-    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v6";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v8";
 
     const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
     const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
@@ -1553,9 +1438,6 @@
       items: [],
       sources: []
     };
-
-    // Pending image objects for the Add form: { fileName, mimeType, dataUrl, base64 }
-    let addPendingImages = [];
 
     const settleIncludedMap = new Map();
     const collapsedGroupKeys = new Set();
@@ -1575,25 +1457,15 @@
       if (!raw) return "";
 
       const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-      if (isoMatch) {
-        return `${isoMatch[2]}/${isoMatch[3]}/${isoMatch[1]}`;
-      }
+      if (isoMatch) return `${isoMatch[2]}/${isoMatch[3]}/${isoMatch[1]}`;
 
       const slashMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
-      if (slashMatch) {
-        const mm = String(slashMatch[1]).padStart(2, "0");
-        const dd = String(slashMatch[2]).padStart(2, "0");
-        return `${mm}/${dd}/${slashMatch[3]}`;
-      }
+      if (slashMatch) return `${String(slashMatch[1]).padStart(2, "0")}/${String(slashMatch[2]).padStart(2, "0")}/${slashMatch[3]}`;
 
       const parsed = new Date(raw);
       if (!Number.isNaN(parsed.getTime())) {
-        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-        const dd = String(parsed.getDate()).padStart(2, "0");
-        const yyyy = String(parsed.getFullYear());
-        return `${mm}/${dd}/${yyyy}`;
+        return `${String(parsed.getMonth() + 1).padStart(2, "0")}/${String(parsed.getDate()).padStart(2, "0")}/${parsed.getFullYear()}`;
       }
-
       return raw;
     }
 
@@ -1620,9 +1492,7 @@
 
     function parseJsonSafe(rawText) {
       const trimmed = String(rawText || "").trim();
-      if (!trimmed) {
-        throw new Error("Empty response from server.");
-      }
+      if (!trimmed) throw new Error("Empty response from server.");
       if (trimmed.startsWith("<")) {
         throw new Error("Server returned HTML instead of JSON. Check Apps Script deployment access ('Anyone').");
       }
@@ -1635,14 +1505,30 @@
       return Number.isNaN(num) || num <= 0 ? "" : num;
     }
 
-    function normalizeImageNames(rawImages) {
-      if (Array.isArray(rawImages)) {
-        return rawImages.map((x) => String(x || "").trim()).filter(Boolean);
-      }
-      if (typeof rawImages === "string" && rawImages.trim()) {
-        return rawImages.split(",").map((x) => x.trim()).filter(Boolean);
-      }
-      return [];
+    function normalizeImageRefs(rawImages) {
+      const list = Array.isArray(rawImages)
+        ? rawImages
+        : (typeof rawImages === "string" && rawImages.trim() ? rawImages.split(",") : []);
+
+      return list
+        .map((entry) => {
+          if (entry && typeof entry === "object") {
+            const name = String(entry.fileName || entry.name || entry.label || "").trim();
+            const url = String(entry.url || entry.viewUrl || entry.dataUrl || "").trim();
+            return { name, url };
+          }
+          const str = String(entry || "").trim();
+          if (!str) return null;
+          if (/^https?:\/\//i.test(str) || str.startsWith("data:")) {
+            return { name: str, url: str };
+          }
+          return { name: str, url: "" };
+        })
+        .filter((x) => x && (x.name || x.url));
+    }
+
+    function serializeImageRefs(refs) {
+      return normalizeImageRefs(refs).map((r) => r.url || r.name);
     }
 
     function findSourceById(sourceId) {
@@ -1669,6 +1555,7 @@
         .filter((item) => item && typeof item === "object")
         .map((item) => {
           const parsedId = parseInt(item.id, 10);
+          const rawImgs = item.images !== undefined ? item.images : (item.image_links ?? item.imageLinks);
           return {
             id: Number.isNaN(parsedId) ? 0 : parsedId,
             name: String(item.name ?? ""),
@@ -1678,7 +1565,7 @@
             platform: String(item.platform || PLATFORMS[0]),
             price: String(item.price ?? ""),
             status: String(item.status || STATUSES[0]),
-            images: normalizeImageNames(item.images)
+            images: serializeImageRefs(rawImgs)
           };
         });
     }
@@ -1826,19 +1713,16 @@
     function renderAllTabs() {
       syncSettleMapWithItems();
       refreshSourceSelect();
-      renderViewTable();
-      renderSettleTab();
-      renderArchivedTable();
+      renderViewGrid();
+      renderSettleGrid();
+      renderArchivedGrid();
     }
 
     async function fetchFromSheet() {
       setStatusBanner("Syncing...");
       showLoading("Loading from Google Sheet...");
       try {
-        const resp = await fetch(WEB_APP_URL, {
-          method: "GET",
-          redirect: "follow"
-        });
+        const resp = await fetch(WEB_APP_URL, { method: "GET", redirect: "follow" });
         const rawText = await resp.text();
         const data = parseJsonSafe(rawText);
         if (!data || !data.ok) {
@@ -1901,67 +1785,53 @@
     }
 
     // ==========================================
-    // DRIVE IMAGE UPLOAD, FETCH & AI POPULATE
+    // DRIVE IMAGE VIEWING & AI POPULATE
     // ==========================================
-    function readFileAsImageRecord(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = String(reader.result || "");
-          const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
-          const safeBase = (file.name || "image.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
-          const uniqueName = `${Date.now()}_${safeBase}`;
-          resolve({
-            fileName: uniqueName,
-            displayName: file.name || uniqueName,
-            mimeType: file.type || "image/jpeg",
-            dataUrl,
-            base64
-          });
+    async function fetchImagesFromDrive(refs) {
+      const parsedRefs = normalizeImageRefs(refs);
+      if (parsedRefs.length === 0) return [];
+
+      const namesToLookup = parsedRefs.map((r) => r.name).filter((n) => n && !/^https?:\/\//i.test(n) && !n.startsWith("data:"));
+      let fetchedByName = new Map();
+
+      if (namesToLookup.length > 0) {
+        const resp = await fetch(WEB_APP_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "get_images",
+            fileNames: namesToLookup
+          })
+        });
+        const rawText = await resp.text();
+        const data = parseJsonSafe(rawText);
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Failed to load images from Drive.");
+        }
+        for (const im of (Array.isArray(data.images) ? data.images : [])) {
+          fetchedByName.set(String(im.fileName || "").trim(), im);
+        }
+      }
+
+      return parsedRefs.map((r) => {
+        const remote = fetchedByName.get(r.name);
+        if (remote) {
+          return {
+            fileName: remote.fileName || r.name,
+            mimeType: remote.mimeType || "image/jpeg",
+            dataUrl: remote.dataUrl || "",
+            base64: remote.base64 || ""
+          };
+        }
+        const directUrl = r.url || (/^https?:\/\//i.test(r.name) || r.name.startsWith("data:") ? r.name : "");
+        return {
+          fileName: r.name || r.url,
+          mimeType: "image/jpeg",
+          dataUrl: directUrl,
+          base64: ""
         };
-        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
-        reader.readAsDataURL(file);
       });
-    }
-
-    async function uploadImageToDrive(imgObj) {
-      const resp = await fetch(WEB_APP_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "upload_image",
-          fileName: imgObj.fileName,
-          mimeType: imgObj.mimeType,
-          base64: imgObj.base64
-        })
-      });
-      const rawText = await resp.text();
-      const data = parseJsonSafe(rawText);
-      if (!data || !data.ok) {
-        throw new Error((data && data.error) || `Failed to upload ${imgObj.fileName} to Drive.`);
-      }
-      return data.fileName || imgObj.fileName;
-    }
-
-    async function fetchImagesFromDrive(fileNames) {
-      const cleanNames = normalizeImageNames(fileNames);
-      if (cleanNames.length === 0) return [];
-      const resp = await fetch(WEB_APP_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "get_images",
-          fileNames: cleanNames
-        })
-      });
-      const rawText = await resp.text();
-      const data = parseJsonSafe(rawText);
-      if (!data || !data.ok) {
-        throw new Error((data && data.error) || "Failed to load images from Drive.");
-      }
-      return Array.isArray(data.images) ? data.images : [];
     }
 
     async function runAiPopulate({ currentName, existingDescription, existingPrice, images }) {
@@ -1974,9 +1844,9 @@
           currentName: String(currentName || "").trim(),
           existingDescription: String(existingDescription || "").trim(),
           existingPrice: String(existingPrice || "").trim(),
-          images: (images || []).map((im) => ({
+          images: (images || []).filter((im) => im.base64 || im.dataUrl).map((im) => ({
             mimeType: im.mimeType || "image/jpeg",
-            base64: im.base64 || (im.dataUrl ? im.dataUrl.split(",")[1] : "")
+            base64: im.base64 || (im.dataUrl.startsWith("data:") && im.dataUrl.includes(",") ? im.dataUrl.split(",")[1] : "")
           }))
         })
       });
@@ -1989,12 +1859,8 @@
     }
 
     function applyAiResultToFields({ aiResult, nameInputEl, descInputEl, priceInputEl, onAfterNameApplied }) {
-      if (aiResult.description) {
-        descInputEl.value = aiResult.description;
-      }
-      if (aiResult.price) {
-        priceInputEl.value = aiResult.price;
-      }
+      if (aiResult.description) descInputEl.value = aiResult.description;
+      if (aiResult.price) priceInputEl.value = aiResult.price;
 
       const prevName = nameInputEl.value.trim();
       const suggestedName = String(aiResult.nameSuggestion || "").trim();
@@ -2021,48 +1887,6 @@
       } else {
         finish();
       }
-    }
-
-    function renderAddImagesUI() {
-      const namesEl = document.getElementById("add-images-names");
-      const gridEl = document.getElementById("add-images-preview");
-      if (!namesEl || !gridEl) return;
-
-      if (addPendingImages.length === 0) {
-        namesEl.textContent = "None attached";
-        gridEl.innerHTML = "";
-        return;
-      }
-
-      namesEl.textContent = addPendingImages.map((im) => im.displayName || im.fileName).join(", ");
-      gridEl.innerHTML = "";
-      addPendingImages.forEach((im, idx) => {
-        const card = document.createElement("div");
-        card.className = "image-thumb-card";
-
-        const img = document.createElement("img");
-        img.src = im.dataUrl;
-        img.alt = im.displayName || im.fileName;
-        card.appendChild(img);
-
-        const lbl = document.createElement("div");
-        lbl.className = "image-thumb-label";
-        lbl.textContent = im.displayName || im.fileName;
-        card.appendChild(lbl);
-
-        const remBtn = document.createElement("button");
-        remBtn.type = "button";
-        remBtn.className = "image-thumb-remove";
-        remBtn.textContent = "×";
-        remBtn.title = "Remove image";
-        remBtn.addEventListener("click", () => {
-          addPendingImages.splice(idx, 1);
-          renderAddImagesUI();
-        });
-        card.appendChild(remBtn);
-
-        gridEl.appendChild(card);
-      });
     }
 
     function getNextId() {
@@ -2165,7 +1989,7 @@
       return `$${Math.round(num).toLocaleString("en-US")}`;
     }
 
-    function statusRowClass(status) {
+    function statusClass(status) {
       switch (status) {
         case "Not Listed": return "status-not-listed";
         case "Listed": return "status-listed";
@@ -2301,15 +2125,13 @@
       });
     }
 
-    function createSourceRow(grp, colSpan, itemRowsInGroup = []) {
-      const tr = document.createElement("tr");
-      tr.className = "source-row";
+    function buildExpandableSourceSection(grp, buildSquareButtonFn) {
+      const section = document.createElement("div");
+      const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+      section.className = `source-section${isCollapsed ? " collapsed" : ""}`;
 
-      const td = document.createElement("td");
-      td.colSpan = colSpan;
-
-      const inner = document.createElement("div");
-      inner.className = "source-header-inner";
+      const header = document.createElement("div");
+      header.className = "source-header";
 
       const titleWrap = document.createElement("div");
       titleWrap.className = "source-title-wrap";
@@ -2327,16 +2149,21 @@
         titleWrap.appendChild(dateSpan);
       }
 
-      inner.appendChild(titleWrap);
+      const countBadge = document.createElement("span");
+      countBadge.className = "source-count-badge";
+      countBadge.textContent = `${grp.items.length}`;
+      titleWrap.appendChild(countBadge);
 
-      const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
+      header.appendChild(titleWrap);
+
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "source-toggle-btn";
       toggleBtn.textContent = isCollapsed ? "▸" : "▾";
       toggleBtn.title = isCollapsed ? "Expand source group" : "Collapse source group";
       toggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
-      toggleBtn.addEventListener("click", (e) => {
+
+      const toggleGroup = (e) => {
         e.stopPropagation();
         const nowCollapsed = !collapsedGroupKeys.has(grp.groupKey);
         if (nowCollapsed) {
@@ -2344,37 +2171,37 @@
         } else {
           collapsedGroupKeys.delete(grp.groupKey);
         }
+        section.classList.toggle("collapsed", nowCollapsed);
         toggleBtn.textContent = nowCollapsed ? "▸" : "▾";
         toggleBtn.title = nowCollapsed ? "Expand source group" : "Collapse source group";
         toggleBtn.setAttribute("aria-expanded", String(!nowCollapsed));
-        for (const r of itemRowsInGroup) {
-          r.classList.toggle("collapsed-group", nowCollapsed);
-        }
-      });
+      };
 
-      inner.appendChild(toggleBtn);
-      td.appendChild(inner);
-      tr.appendChild(td);
+      toggleBtn.addEventListener("click", toggleGroup);
+      header.addEventListener("click", toggleGroup);
 
       if (grp.sourceId !== "") {
         const srcRecord = grp.sourceRecord || findSourceById(grp.sourceId);
         if (srcRecord) {
-          attachLongPress(tr, () => openSourceInspectModal(srcRecord));
+          attachLongPress(header, () => openSourceInspectModal(srcRecord));
         }
       }
 
-      return tr;
+      header.appendChild(toggleBtn);
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "square-grid";
+
+      for (const item of grp.items) {
+        grid.appendChild(buildSquareButtonFn(item));
+      }
+
+      section.appendChild(grid);
+      return section;
     }
 
-    function createStatusCellStack(item) {
-      const stack = document.createElement("div");
-      stack.className = "status-cell-stack";
-
-      const label = document.createElement("span");
-      label.className = "status-label";
-      label.textContent = item.status;
-      stack.appendChild(label);
-
+    function createStatusActionGroup(item) {
       const group = document.createElement("div");
       group.className = "status-action-group";
 
@@ -2402,10 +2229,7 @@
         group.appendChild(makeBtn("Sold", "sold-btn"));
       }
 
-      if (group.children.length > 0) {
-        stack.appendChild(group);
-      }
-      return stack;
+      return group;
     }
 
     function getFilteredViewItems() {
@@ -2423,29 +2247,61 @@
       });
     }
 
-    function renderViewTable() {
+    function renderViewGrid() {
       updateFilterSummaries();
-      const tbody = document.getElementById("inventory-tbody");
-      tbody.innerHTML = "";
+      const container = document.getElementById("inventory-grid-container");
+      container.innerHTML = "";
 
       const sortBy = document.getElementById("sort-by").value;
       const groups = groupItemsBySource(getFilteredViewItems(), sortBy);
 
       for (const grp of groups) {
-        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
-        const childRows = [];
-        const sourceRowEl = createSourceRow(grp, 4, childRows);
-        tbody.appendChild(sourceRowEl);
+        const section = buildExpandableSourceSection(grp, (item) => {
+          const btn = document.createElement("div");
+          btn.className = `item-square-btn ${statusClass(item.status)}`;
+          btn.setAttribute("role", "button");
+          btn.setAttribute("tabindex", "0");
+          btn.addEventListener("click", () => openItemInspectModal(item));
+          btn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openItemInspectModal(item);
+            }
+          });
+          attachLongPress(btn, () => openItemInspectModal(item));
 
-        for (const item of grp.items) {
-          const tr = document.createElement("tr");
-          tr.className = `item-row ${statusRowClass(item.status)}${isCollapsed ? " collapsed-group" : ""}`;
-          attachLongPress(tr, () => openItemInspectModal(item));
+          const topBar = document.createElement("div");
+          topBar.className = "square-top-bar";
 
-          const tdAct = document.createElement("td");
-          tdAct.className = "indented-cell";
-          const actWrap = document.createElement("div");
-          actWrap.className = "actions-cell";
+          const pill = document.createElement("span");
+          pill.className = "square-status-pill";
+          pill.textContent = item.status;
+          topBar.appendChild(pill);
+
+          const miniActions = document.createElement("div");
+          miniActions.className = "square-mini-actions";
+
+          const dupBtn = document.createElement("button");
+          dupBtn.type = "button";
+          dupBtn.className = "icon-btn dup";
+          dupBtn.textContent = "⧉";
+          dupBtn.title = "Duplicate entry";
+          dupBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            state.items.push({
+              id: getNextId(),
+              name: item.name,
+              source_id: normalizeSourceId(item.source_id),
+              description: item.description,
+              seller: item.seller,
+              platform: item.platform,
+              price: item.price,
+              status: item.status,
+              images: [...(item.images || [])]
+            });
+            renderAllTabs();
+            await persistToSheet();
+          });
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -2467,62 +2323,37 @@
             );
           });
 
-          const dupBtn = document.createElement("button");
-          dupBtn.type = "button";
-          dupBtn.className = "icon-btn dup";
-          dupBtn.textContent = "⧉";
-          dupBtn.title = "Duplicate entry";
-          dupBtn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            const copy = {
-              id: getNextId(),
-              name: item.name,
-              source_id: normalizeSourceId(item.source_id),
-              description: item.description,
-              seller: item.seller,
-              platform: item.platform,
-              price: item.price,
-              status: item.status,
-              images: [...(item.images || [])]
-            };
-            state.items.push(copy);
-            renderAllTabs();
-            await persistToSheet();
-          });
+          miniActions.appendChild(dupBtn);
+          miniActions.appendChild(delBtn);
+          topBar.appendChild(miniActions);
+          btn.appendChild(topBar);
 
-          actWrap.appendChild(delBtn);
-          actWrap.appendChild(dupBtn);
-          tdAct.appendChild(actWrap);
-          tr.appendChild(tdAct);
+          const nameEl = document.createElement("div");
+          nameEl.className = "square-name";
+          nameEl.textContent = String(item.name ?? "");
+          btn.appendChild(nameEl);
 
-          const tdName = document.createElement("td");
-          const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-name";
-          nameDiv.textContent = String(item.name ?? "");
-          tdName.appendChild(nameDiv);
-          tr.appendChild(tdName);
+          const bottom = document.createElement("div");
+          bottom.className = "square-bottom";
 
-          const tdStatus = document.createElement("td");
-          tdStatus.appendChild(createStatusCellStack(item));
-          tr.appendChild(tdStatus);
+          const priceEl = document.createElement("div");
+          priceEl.className = "square-price";
+          priceEl.textContent = String(item.price || "—");
+          bottom.appendChild(priceEl);
 
-          const tdPrice = document.createElement("td");
-          const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-price";
-          priceDiv.textContent = String(item.price ?? "");
-          priceDiv.title = String(item.price ?? "");
-          tdPrice.appendChild(priceDiv);
-          tr.appendChild(tdPrice);
+          const actions = createStatusActionGroup(item);
+          if (actions.children.length > 0) {
+            bottom.appendChild(actions);
+          }
 
-          childRows.push(tr);
-          tbody.appendChild(tr);
-        }
+          btn.appendChild(bottom);
+          return btn;
+        });
+
+        container.appendChild(section);
       }
     }
 
-    // ==========================================
-    // SETTLE TAB LOGIC (SOURCE PAYBACK + 50/50)
-    // ==========================================
     function roundToNearestMultiple(value, divisor) {
       if (divisor <= 0) return Math.round(value);
       return Math.round(value / divisor) * divisor;
@@ -2643,7 +2474,7 @@
       };
     }
 
-    function renderSettleTab() {
+    function renderSettleGrid() {
       syncSettleMapWithItems();
       const soldItems = state.items.filter((it) => it.status === "Sold");
       const includedItems = soldItems.filter((it) => settleIncludedMap.get(it.id) !== false);
@@ -2738,68 +2569,60 @@
         </div>
       `;
 
-      const tbody = document.getElementById("settle-tbody");
-      tbody.innerHTML = "";
+      const container = document.getElementById("settle-grid-container");
+      container.innerHTML = "";
 
       const groups = groupItemsBySource(soldItems, "id_asc");
       for (const grp of groups) {
-        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
-        const childRows = [];
-        tbody.appendChild(createSourceRow(grp, 4, childRows));
-
-        for (const item of grp.items) {
+        const section = buildExpandableSourceSection(grp, (item) => {
           const isIncluded = settleIncludedMap.get(item.id) !== false;
-          const tr = document.createElement("tr");
-          tr.className = `item-row status-sold${isIncluded ? "" : " row-excluded"}${isCollapsed ? " collapsed-group" : ""}`;
-          attachLongPress(tr, () => openItemInspectModal(item));
+          const btn = document.createElement("div");
+          btn.className = `item-square-btn status-sold${isIncluded ? "" : " row-excluded"}`;
+          btn.setAttribute("role", "button");
+          btn.setAttribute("tabindex", "0");
+          btn.addEventListener("click", () => openItemInspectModal(item));
+          attachLongPress(btn, () => openItemInspectModal(item));
 
-          const tdCheck = document.createElement("td");
-          tdCheck.className = "indented-cell";
-          tdCheck.style.textAlign = "center";
+          const topBar = document.createElement("div");
+          topBar.className = "square-top-bar";
+
+          const pill = document.createElement("span");
+          pill.className = "square-status-pill";
+          pill.textContent = item.status;
+          topBar.appendChild(pill);
+
           const cb = document.createElement("input");
           cb.type = "checkbox";
           cb.className = "settle-checkbox";
           cb.checked = isIncluded;
           cb.title = "Include in settlement";
+          cb.addEventListener("click", (e) => e.stopPropagation());
           cb.addEventListener("change", () => {
             settleIncludedMap.set(item.id, cb.checked);
-            renderSettleTab();
+            renderSettleGrid();
           });
-          tdCheck.appendChild(cb);
-          tr.appendChild(tdCheck);
+          topBar.appendChild(cb);
 
-          const tdName = document.createElement("td");
-          const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-name";
-          nameDiv.textContent = String(item.name ?? "");
-          tdName.appendChild(nameDiv);
-          tr.appendChild(tdName);
+          btn.appendChild(topBar);
 
-          const tdPrice = document.createElement("td");
-          const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-price";
-          priceDiv.textContent = String(item.price ?? "");
-          priceDiv.title = String(item.price ?? "");
-          tdPrice.appendChild(priceDiv);
-          tr.appendChild(tdPrice);
+          const nameEl = document.createElement("div");
+          nameEl.className = "square-name";
+          nameEl.textContent = String(item.name ?? "");
+          btn.appendChild(nameEl);
 
-          const tdStatus = document.createElement("td");
-          const statusDiv = document.createElement("div");
-          statusDiv.className = "status-label";
-          statusDiv.textContent = String(item.status ?? "");
-          tdStatus.appendChild(statusDiv);
-          tr.appendChild(tdStatus);
+          const priceEl = document.createElement("div");
+          priceEl.className = "square-price";
+          priceEl.textContent = String(item.price || "—");
+          btn.appendChild(priceEl);
 
-          childRows.push(tr);
-          tbody.appendChild(tr);
-        }
+          return btn;
+        });
+
+        container.appendChild(section);
       }
     }
 
-    // ==========================================
-    // ARCHIVED TAB (Grouped by Source)
-    // ==========================================
-    function renderArchivedTable() {
+    function renderArchivedGrid() {
       updateFilterSummaries();
       const fSeller = document.getElementById("arch-filter-seller").value;
       const fPlatform = document.getElementById("arch-filter-platform").value;
@@ -2812,51 +2635,47 @@
         return true;
       });
 
-      const tbody = document.getElementById("archived-tbody");
-      tbody.innerHTML = "";
+      const container = document.getElementById("archived-grid-container");
+      container.innerHTML = "";
 
       const groups = groupItemsBySource(filteredArchived, sortBy);
       for (const grp of groups) {
-        const isCollapsed = collapsedGroupKeys.has(grp.groupKey);
-        const childRows = [];
-        tbody.appendChild(createSourceRow(grp, 3, childRows));
+        const section = buildExpandableSourceSection(grp, (item) => {
+          const btn = document.createElement("div");
+          btn.className = "item-square-btn status-archived";
+          btn.setAttribute("role", "button");
+          btn.setAttribute("tabindex", "0");
+          btn.addEventListener("click", () => openItemInspectModal(item));
+          attachLongPress(btn, () => openItemInspectModal(item));
 
-        for (const item of grp.items) {
-          const tr = document.createElement("tr");
-          tr.className = `item-row status-archived${isCollapsed ? " collapsed-group" : ""}`;
-          attachLongPress(tr, () => openItemInspectModal(item));
+          const topBar = document.createElement("div");
+          topBar.className = "square-top-bar";
 
-          const tdName = document.createElement("td");
-          tdName.className = "indented-cell";
-          const nameDiv = document.createElement("div");
-          nameDiv.className = "cell-name";
-          nameDiv.textContent = String(item.name ?? "");
-          tdName.appendChild(nameDiv);
-          tr.appendChild(tdName);
+          const pill = document.createElement("span");
+          pill.className = "square-status-pill";
+          pill.textContent = item.status;
+          topBar.appendChild(pill);
+          btn.appendChild(topBar);
 
-          const tdPrice = document.createElement("td");
-          const priceDiv = document.createElement("div");
-          priceDiv.className = "cell-price";
-          priceDiv.textContent = String(item.price ?? "");
-          priceDiv.title = String(item.price ?? "");
-          tdPrice.appendChild(priceDiv);
-          tr.appendChild(tdPrice);
+          const nameEl = document.createElement("div");
+          nameEl.className = "square-name";
+          nameEl.textContent = String(item.name ?? "");
+          btn.appendChild(nameEl);
 
-          const tdStatus = document.createElement("td");
-          const statusDiv = document.createElement("div");
-          statusDiv.className = "status-label";
-          statusDiv.textContent = String(item.status ?? "");
-          tdStatus.appendChild(statusDiv);
-          tr.appendChild(tdStatus);
+          const priceEl = document.createElement("div");
+          priceEl.className = "square-price";
+          priceEl.textContent = String(item.price || "—");
+          btn.appendChild(priceEl);
 
-          childRows.push(tr);
-          tbody.appendChild(tr);
-        }
+          return btn;
+        });
+
+        container.appendChild(section);
       }
     }
 
     // ==========================================
-    // INSPECT WINDOW (ITEM & SOURCE + LAZY IMAGES + AI)
+    // INSPECT WINDOW (VIEW IMAGES + AI + EDIT)
     // ==========================================
     function closeInspectModal() {
       document.getElementById("inspect-modal").classList.remove("open");
@@ -2875,8 +2694,8 @@
         }))
       ];
       const currentSourceIdStr = String(normalizeSourceId(item.source_id));
-      let inspectImages = []; // { fileName, mimeType, dataUrl, base64, isNew }
-      const existingNames = normalizeImageNames(item.images);
+      let inspectImages = [];
+      const existingRefs = normalizeImageRefs(item.images);
 
       form.innerHTML = `
         <div class="inspect-field">
@@ -2916,13 +2735,9 @@
           </select>
         </div>
         <div class="inspect-field">
-          <label>IMAGES (DRIVE)</label>
+          <label>IMAGES (VIEW ONLY)</label>
           <div class="image-control-box">
-            <div class="image-picker-row">
-              <input id="insp-images-input" type="file" accept="image/*" multiple style="display: none;" />
-              <button id="btn-insp-pick-images" class="btn btn-sync" type="button">+ Add Image(s)</button>
-              <span id="insp-images-status" class="file-names-text">${existingNames.length ? "Loading from Drive..." : "No images"}</span>
-            </div>
+            <span id="insp-images-status" class="file-names-text">${existingRefs.length ? "Loading images..." : "No images linked"}</span>
             <div id="insp-images-preview" class="image-preview-grid"></div>
           </div>
         </div>
@@ -2937,55 +2752,36 @@
 
       const statusTextEl = document.getElementById("insp-images-status");
       const previewGridEl = document.getElementById("insp-images-preview");
-      const fileInputEl = document.getElementById("insp-images-input");
-      const pickBtnEl = document.getElementById("btn-insp-pick-images");
 
       const renderInspectThumbs = () => {
         statusTextEl.textContent = inspectImages.length
           ? inspectImages.map((im) => im.fileName).join(", ")
-          : "No images";
+          : "No images linked";
         previewGridEl.innerHTML = "";
-        inspectImages.forEach((im, idx) => {
+        inspectImages.forEach((im) => {
           const card = document.createElement("div");
           card.className = "image-thumb-card";
 
-          const img = document.createElement("img");
-          img.src = im.dataUrl;
-          img.alt = im.fileName;
-          card.appendChild(img);
+          if (im.dataUrl) {
+            const img = document.createElement("img");
+            img.src = im.dataUrl;
+            img.alt = im.fileName;
+            card.appendChild(img);
+          }
 
           const lbl = document.createElement("div");
           lbl.className = "image-thumb-label";
           lbl.textContent = im.fileName;
           card.appendChild(lbl);
 
-          const remBtn = document.createElement("button");
-          remBtn.type = "button";
-          remBtn.className = "image-thumb-remove";
-          remBtn.textContent = "×";
-          remBtn.title = "Remove image";
-          remBtn.addEventListener("click", () => {
-            inspectImages.splice(idx, 1);
-            renderInspectThumbs();
-          });
-          card.appendChild(remBtn);
-
           previewGridEl.appendChild(card);
         });
       };
 
-      // Lazy load images only when Inspect opens
-      if (existingNames.length > 0) {
-        showLoading("Loading images from Google Drive...");
+      if (existingRefs.length > 0) {
+        showLoading("Loading images...");
         try {
-          const loaded = await fetchImagesFromDrive(existingNames);
-          inspectImages = loaded.map((l) => ({
-            fileName: l.fileName,
-            mimeType: l.mimeType || "image/jpeg",
-            dataUrl: l.dataUrl,
-            base64: l.base64,
-            isNew: false
-          }));
+          inspectImages = await fetchImagesFromDrive(existingRefs);
           renderInspectThumbs();
         } catch (err) {
           statusTextEl.textContent = `Could not load images: ${err.message}`;
@@ -2993,17 +2789,6 @@
           hideLoading();
         }
       }
-
-      pickBtnEl.addEventListener("click", () => fileInputEl.click());
-      fileInputEl.addEventListener("change", async () => {
-        const files = Array.from(fileInputEl.files || []);
-        for (const f of files) {
-          const rec = await readFileAsImageRecord(f);
-          inspectImages.push({ ...rec, isNew: true });
-        }
-        fileInputEl.value = "";
-        renderInspectThumbs();
-      });
 
       document.getElementById("btn-ai-inspect").addEventListener("click", async () => {
         const nameEl = document.getElementById("insp-item-name");
@@ -3042,21 +2827,6 @@
         }
         const selectedSourceId = normalizeSourceId(document.getElementById("insp-item-source-select").value);
 
-        const finalImageNames = [];
-        for (const im of inspectImages) {
-          if (im.isNew && im.base64) {
-            showLoading(`Uploading ${im.fileName} to Drive...`);
-            try {
-              const savedName = await uploadImageToDrive(im);
-              finalImageNames.push(savedName);
-            } finally {
-              hideLoading();
-            }
-          } else if (im.fileName) {
-            finalImageNames.push(im.fileName);
-          }
-        }
-
         item.name = nextName;
         item.source_id = selectedSourceId;
         item.description = document.getElementById("insp-item-desc").value.trim();
@@ -3064,7 +2834,7 @@
         item.platform = document.getElementById("insp-item-platform").value;
         item.price = document.getElementById("insp-item-price").value.trim();
         item.status = document.getElementById("insp-item-status").value;
-        item.images = finalImageNames;
+        item.images = serializeImageRefs(existingRefs);
 
         closeInspectModal();
         renderAllTabs();
@@ -3143,9 +2913,6 @@
       document.getElementById("inspect-modal").classList.add("open");
     }
 
-    // ==========================================
-    // MODAL & NAVIGATION
-    // ==========================================
     function openConfirmModal(title, message, confirmLabel, btnClass, onConfirm) {
       document.getElementById("modal-title").textContent = title;
       document.getElementById("modal-msg").textContent = message;
@@ -3163,16 +2930,15 @@
 
     function setupTabs() {
       const tabs = [
-        { btnId: "nav-view", secId: "tab-view", onShow: renderViewTable },
+        { btnId: "nav-view", secId: "tab-view", onShow: renderViewGrid },
         { btnId: "nav-add", secId: "tab-add", onShow: () => {
           refreshSourceSelect();
-          renderAddImagesUI();
           if (!document.getElementById("src-date").value) {
             document.getElementById("src-date").value = getTodayIsoDate();
           }
         }},
-        { btnId: "nav-settle", secId: "tab-settle", onShow: renderSettleTab },
-        { btnId: "nav-archived", secId: "tab-archived", onShow: renderArchivedTable }
+        { btnId: "nav-settle", secId: "tab-settle", onShow: renderSettleGrid },
+        { btnId: "nav-archived", secId: "tab-archived", onShow: renderArchivedGrid }
       ];
 
       for (const t of tabs) {
@@ -3220,8 +2986,6 @@
     function setupAddForms() {
       const nameInput = document.getElementById("add-name");
       const sourceSelect = document.getElementById("add-source-select");
-      const imagesInput = document.getElementById("add-images-input");
-      const pickImagesBtn = document.getElementById("btn-add-pick-images");
       const descInput = document.getElementById("add-description");
       const sellerSelect = document.getElementById("add-seller");
       const platformSelect = document.getElementById("add-platform");
@@ -3240,25 +3004,14 @@
       nameInput.addEventListener("input", updateItemSubmitState);
       updateItemSubmitState();
 
-      pickImagesBtn.addEventListener("click", () => imagesInput.click());
-      imagesInput.addEventListener("change", async () => {
-        const files = Array.from(imagesInput.files || []);
-        for (const f of files) {
-          const rec = await readFileAsImageRecord(f);
-          addPendingImages.push(rec);
-        }
-        imagesInput.value = "";
-        renderAddImagesUI();
-      });
-
       aiAddBtn.addEventListener("click", async () => {
-        showLoading("Asking AI to analyze item & photos...");
+        showLoading("Asking AI to analyze item details...");
         try {
           const aiData = await runAiPopulate({
             currentName: nameInput.value,
             existingDescription: descInput.value,
             existingPrice: priceInput.value,
-            images: addPendingImages
+            images: []
           });
           applyAiResultToFields({
             aiResult: aiData,
@@ -3280,19 +3033,8 @@
         if (!nameVal) return;
 
         const chosenSourceId = normalizeSourceId(sourceSelect.value);
-        const savedImageNames = [];
 
-        for (const im of addPendingImages) {
-          showLoading(`Uploading ${im.fileName} to Drive...`);
-          try {
-            const uploadedName = await uploadImageToDrive(im);
-            savedImageNames.push(uploadedName);
-          } finally {
-            hideLoading();
-          }
-        }
-
-        const newItem = {
+        state.items.push({
           id: getNextId(),
           name: nameVal,
           source_id: chosenSourceId,
@@ -3301,19 +3043,11 @@
           platform: platformSelect.value,
           price: priceInput.value.trim(),
           status: statusSelect.value,
-          images: savedImageNames
-        };
-
-        state.items.push(newItem);
+          images: []
+        });
 
         if (document.getElementById("clear-name").checked) nameInput.value = "";
-        if (document.getElementById("clear-source").checked) {
-          sourceSelect.value = "";
-        }
-        if (document.getElementById("clear-images").checked) {
-          addPendingImages = [];
-          renderAddImagesUI();
-        }
+        if (document.getElementById("clear-source").checked) sourceSelect.value = "";
         if (document.getElementById("clear-description").checked) descInput.value = "";
         if (document.getElementById("clear-seller").checked) sellerSelect.value = SELLERS[0];
         if (document.getElementById("clear-platform").checked) platformSelect.value = PLATFORMS[0];
@@ -3384,16 +3118,15 @@
         updateFilterSummaries();
         setupTabs();
         setupAddForms();
-        renderAddImagesUI();
 
-        document.getElementById("filter-seller").addEventListener("change", renderViewTable);
-        document.getElementById("filter-platform").addEventListener("change", renderViewTable);
-        document.getElementById("filter-status").addEventListener("change", renderViewTable);
-        document.getElementById("sort-by").addEventListener("change", renderViewTable);
+        document.getElementById("filter-seller").addEventListener("change", renderViewGrid);
+        document.getElementById("filter-platform").addEventListener("change", renderViewGrid);
+        document.getElementById("filter-status").addEventListener("change", renderViewGrid);
+        document.getElementById("sort-by").addEventListener("change", renderViewGrid);
 
-        document.getElementById("arch-filter-seller").addEventListener("change", renderArchivedTable);
-        document.getElementById("arch-filter-platform").addEventListener("change", renderArchivedTable);
-        document.getElementById("arch-sort-by").addEventListener("change", renderArchivedTable);
+        document.getElementById("arch-filter-seller").addEventListener("change", renderArchivedGrid);
+        document.getElementById("arch-filter-platform").addEventListener("change", renderArchivedGrid);
+        document.getElementById("arch-sort-by").addEventListener("change", renderArchivedGrid);
 
         document.getElementById("btn-sync").addEventListener("click", fetchFromSheet);
         document.getElementById("btn-sync-settle").addEventListener("click", fetchFromSheet);
