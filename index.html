@@ -173,25 +173,6 @@
       color: #ffffff;
     }
 
-    .btn-ai {
-      background-color: #273452;
-      color: #93c5fd;
-      border: 1px solid #3b82f6;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-ai:hover:not(:disabled) {
-      background-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-ai:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
     .btn-settle {
       background-color: var(--success);
       color: #ffffff;
@@ -380,13 +361,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background-color: var(--source-row-bg);
       padding: 10px 14px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      flex-wrap: wrap;
     }
 
     .source-section.collapsed .source-header {
@@ -425,6 +407,46 @@
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
       padding: 2px 8px;
+    }
+
+    .source-profit-metrics {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: auto;
+    }
+
+    .profit-metric-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: rgba(18, 21, 28, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 3px 8px;
+    }
+
+    .profit-metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--fg-secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .profit-pos {
+      color: var(--success);
+    }
+
+    .profit-neg {
+      color: var(--danger);
+    }
+
+    .profit-zero {
+      color: var(--fg-primary);
     }
 
     .source-toggle-btn {
@@ -509,37 +531,6 @@
       white-space: nowrap;
     }
 
-    .square-mini-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .icon-btn {
-      background: rgba(18, 21, 28, 0.65);
-      color: var(--fg-secondary);
-      border: none;
-      border-radius: 4px;
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .icon-btn.delete:hover {
-      background-color: var(--danger);
-      color: #ffffff;
-    }
-
-    .icon-btn.dup:hover {
-      background-color: var(--accent);
-      color: #ffffff;
-    }
-
     .square-name {
       font-size: 13px;
       font-weight: 700;
@@ -556,7 +547,28 @@
     .square-bottom {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+    }
+
+    .square-seller-platform {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-secondary);
+      min-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .platform-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
     }
 
     .square-price {
@@ -573,6 +585,7 @@
       align-items: center;
       gap: 4px;
       flex-wrap: wrap;
+      margin-top: 2px;
     }
 
     .status-action-btn {
@@ -709,7 +722,6 @@
 
     .amount-badge {
       font-weight: 700;
-      color: var(--success);
       white-space: nowrap;
     }
 
@@ -749,6 +761,34 @@
 
     .form-label.required {
       color: var(--fg-primary);
+    }
+
+    .contributor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .contributor-checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .contributor-checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     .clear-toggle {
@@ -985,8 +1025,17 @@
 
     .modal-actions {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
       flex-wrap: wrap;
     }
 
@@ -1261,7 +1310,7 @@
 
               <div class="form-row">
                 <label class="form-label" for="add-price">PRICE</label>
-                <input id="add-price" type="text" placeholder="e.g. $45.00 or 45" />
+                <input id="add-price" type="number" step="any" inputmode="decimal" placeholder="e.g. 45" />
                 <label class="clear-toggle">
                   <input id="clear-price" type="checkbox" checked />
                   <span>Clear after submit</span>
@@ -1281,7 +1330,6 @@
 
           <div class="form-actions-bar">
             <button id="btn-submit" class="btn submit-btn" type="submit" disabled>Submit Item</button>
-            <button id="btn-ai-add" class="btn btn-ai" type="button">✦ AI Populate</button>
           </div>
         </form>
       </div>
@@ -1301,12 +1349,17 @@
 
           <div class="form-row two-col">
             <label class="form-label" for="src-cost">COST</label>
-            <input id="src-cost" type="text" placeholder="e.g. $120 or 120" />
+            <input id="src-cost" type="number" step="any" inputmode="decimal" placeholder="e.g. 120" />
           </div>
 
           <div class="form-row two-col">
             <label class="form-label" for="src-buyer">BUYER</label>
             <select id="src-buyer"></select>
+          </div>
+
+          <div class="form-row two-col">
+            <span class="form-label">CONTRIBUTORS</span>
+            <div id="src-contributors-grid" class="contributor-grid"></div>
           </div>
 
           <button id="btn-submit-source" class="btn submit-btn" type="submit" disabled>Submit Source</button>
@@ -1326,7 +1379,7 @@
           <div>
             <strong>Settlement Balance</strong>
             <div style="font-size: 12px; color: var(--fg-secondary); margin-top: 2px;">
-              Total sales first pay back unsettled source costs to buyers (marking those sources settled); remaining profit splits 50% to seller and 50% (rounded to nearest whole dollar divisible by 2 other members) equally.
+              Settles full source costs (even if profit goes negative) and splits source costs &amp; profits only among each source's contributors.
             </div>
           </div>
           <button id="btn-all-settled" class="btn btn-settle" type="button">All Settled</button>
@@ -1410,8 +1463,10 @@
       <div id="modal-title" class="modal-title">Confirm Action</div>
       <div id="modal-msg" class="modal-msg"></div>
       <div class="modal-actions">
-        <button id="modal-cancel" class="btn btn-cancel" type="button">Cancel</button>
-        <button id="modal-confirm" class="btn btn-danger" type="button">Confirm</button>
+        <div class="modal-actions-right">
+          <button id="modal-cancel" class="btn btn-cancel" type="button">Cancel</button>
+          <button id="modal-confirm" class="btn btn-danger" type="button">Confirm</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1424,7 +1479,7 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxD8LP5ulcufwUbtiKoZZ6DJXEMm8JQM4O6czXguqqAepvRl3sNcH-9OnFe45JVKpV5Sg/exec";
-    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v8";
+    const CACHE_STORAGE_KEY = "sales_manager_inventory_cache_v10";
 
     const SELLERS = ["Not Assigned", "Jake", "Joe", "Vlad"];
     const VALID_SELLERS = SELLERS.filter((s) => s !== "Not Assigned");
@@ -1443,6 +1498,42 @@
     const collapsedGroupKeys = new Set();
     let modalConfirmCallback = null;
     let activeNetworkOps = 0;
+
+    function createDefaultContributors(defaultVal = true) {
+      const map = {};
+      for (const s of VALID_SELLERS) {
+        map[s] = Boolean(defaultVal);
+      }
+      return map;
+    }
+
+    function normalizeContributors(rawContrib) {
+      const base = createDefaultContributors(true);
+      if (rawContrib && typeof rawContrib === "object") {
+        for (const s of VALID_SELLERS) {
+          if (rawContrib[s] !== undefined) {
+            base[s] = Boolean(rawContrib[s]);
+          }
+        }
+      }
+      return base;
+    }
+
+    function getActiveContributors(src) {
+      const map = normalizeContributors(src && src.isContributor);
+      const selected = VALID_SELLERS.filter((s) => map[s]);
+      return selected.length > 0 ? selected : [...VALID_SELLERS];
+    }
+
+    function renderPlatformIcon(platform) {
+      if (platform === "Facebook") {
+        return `<svg class="platform-icon" viewBox="0 0 24 24" aria-label="Facebook" role="img"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#ffffff" d="M15.12 13.2l.37-2.42h-2.32V9.21c0-.66.32-1.31 1.36-1.31h1.05V5.84s-.95-.16-1.86-.16c-1.9 0-3.14 1.15-3.14 3.23v1.87H8.47v2.42h2.11v5.85h2.59v-5.85h1.95z"/></svg>`;
+      }
+      if (platform === "Ebay") {
+        return `<svg class="platform-icon" viewBox="0 0 24 24" aria-label="eBay" role="img"><rect width="24" height="24" rx="5" fill="#1e293b"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Arial, sans-serif"><tspan fill="#E53238">e</tspan><tspan fill="#0064D2">b</tspan><tspan fill="#F5AF02">a</tspan><tspan fill="#86B817">y</tspan></text></svg>`;
+      }
+      return "";
+    }
 
     function getTodayIsoDate() {
       const now = new Date();
@@ -1590,17 +1681,27 @@
           date: String(src.date || getTodayIsoDate()),
           cost: String(src.cost ?? "0"),
           buyer: String(src.buyer || SELLERS[0]),
-          settled: Boolean(src.settled)
+          settled: Boolean(src.settled),
+          isContributor: normalizeContributors(src.isContributor)
         });
       }
 
       return normalized;
     }
 
-    function createOrUpdateSource({ id = null, name, date, cost = "0", buyer = SELLERS[0], settled = false }) {
+    function createOrUpdateSource({
+      id = null,
+      name,
+      date,
+      cost = "0",
+      buyer = SELLERS[0],
+      settled = false,
+      isContributor = null
+    }) {
       const cleanName = String(name ?? "").trim();
       if (!cleanName || cleanName === UNASSIGNED_LABEL) return null;
       const cleanDate = String(date || "").trim() || getTodayIsoDate();
+      const normContrib = normalizeContributors(isContributor);
 
       if (id !== null && id !== "") {
         const existingById = findSourceById(id);
@@ -1610,6 +1711,7 @@
           existingById.cost = String(cost ?? "0");
           existingById.buyer = buyer || SELLERS[0];
           existingById.settled = Boolean(settled);
+          existingById.isContributor = normContrib;
           refreshSourceSelect();
           return existingById;
         }
@@ -1624,6 +1726,7 @@
         existingSameNameAndDate.cost = String(cost ?? "0");
         existingSameNameAndDate.buyer = buyer || SELLERS[0];
         existingSameNameAndDate.settled = Boolean(settled);
+        existingSameNameAndDate.isContributor = normContrib;
         refreshSourceSelect();
         return existingSameNameAndDate;
       }
@@ -1634,7 +1737,8 @@
         date: cleanDate,
         cost: String(cost ?? "0"),
         buyer: buyer || SELLERS[0],
-        settled: Boolean(settled)
+        settled: Boolean(settled),
+        isContributor: normContrib
       };
       state.sources.push(newSource);
       refreshSourceSelect();
@@ -1785,13 +1889,15 @@
     }
 
     // ==========================================
-    // DRIVE IMAGE VIEWING & AI POPULATE
+    // DRIVE IMAGE VIEWING
     // ==========================================
     async function fetchImagesFromDrive(refs) {
       const parsedRefs = normalizeImageRefs(refs);
       if (parsedRefs.length === 0) return [];
 
-      const namesToLookup = parsedRefs.map((r) => r.name).filter((n) => n && !/^https?:\/\//i.test(n) && !n.startsWith("data:"));
+      const namesToLookup = parsedRefs
+        .map((r) => r.name)
+        .filter((n) => n && !/^https?:\/\//i.test(n) && !n.startsWith("data:"));
       let fetchedByName = new Map();
 
       if (namesToLookup.length > 0) {
@@ -1834,64 +1940,38 @@
       });
     }
 
-    async function runAiPopulate({ currentName, existingDescription, existingPrice, images }) {
-      const resp = await fetch(WEB_APP_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "ai_populate",
-          currentName: String(currentName || "").trim(),
-          existingDescription: String(existingDescription || "").trim(),
-          existingPrice: String(existingPrice || "").trim(),
-          images: (images || []).filter((im) => im.base64 || im.dataUrl).map((im) => ({
-            mimeType: im.mimeType || "image/jpeg",
-            base64: im.base64 || (im.dataUrl.startsWith("data:") && im.dataUrl.includes(",") ? im.dataUrl.split(",")[1] : "")
-          }))
-        })
-      });
-      const rawText = await resp.text();
-      const data = parseJsonSafe(rawText);
-      if (!data || !data.ok) {
-        throw new Error((data && data.error) || "AI request failed.");
-      }
-      return data;
-    }
-
-    function applyAiResultToFields({ aiResult, nameInputEl, descInputEl, priceInputEl, onAfterNameApplied }) {
-      if (aiResult.description) descInputEl.value = aiResult.description;
-      if (aiResult.price) priceInputEl.value = aiResult.price;
-
-      const prevName = nameInputEl.value.trim();
-      const suggestedName = String(aiResult.nameSuggestion || "").trim();
-
-      const finish = () => {
-        if (typeof onAfterNameApplied === "function") onAfterNameApplied();
-      };
-
-      if (suggestedName && suggestedName.toLowerCase() !== prevName.toLowerCase()) {
-        const msg = prevName
-          ? `Current name: "${prevName}"\nSuggested name: "${suggestedName}"\n\nReplace the current name with this suggestion?`
-          : `Suggested name: "${suggestedName}"\n\nUse this suggested name?`;
-
-        openConfirmModal(
-          "Suggested Item Name",
-          msg,
-          "Apply Name",
-          "btn-settle",
-          () => {
-            nameInputEl.value = suggestedName;
-            finish();
-          }
-        );
-      } else {
-        finish();
-      }
-    }
-
     function getNextId() {
       state.last_id += 1;
       return state.last_id;
+    }
+
+    function renderContributorCheckboxes(containerId, contribMap, idPrefix) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const norm = normalizeContributors(contribMap);
+      container.innerHTML = VALID_SELLERS.map((person) => {
+        const checked = norm[person] ? "checked" : "";
+        const inputId = `${idPrefix}-${person.toLowerCase()}`;
+        return `
+          <label class="contributor-checkbox-item" for="${inputId}">
+            <input id="${inputId}" type="checkbox" data-contributor="${person}" ${checked} />
+            <span>${person}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function readContributorCheckboxes(containerId) {
+      const container = document.getElementById(containerId);
+      const result = createDefaultContributors(false);
+      if (!container) return createDefaultContributors(true);
+      container.querySelectorAll('input[type="checkbox"][data-contributor]').forEach((cb) => {
+        const person = cb.getAttribute("data-contributor");
+        if (person && Object.prototype.hasOwnProperty.call(result, person)) {
+          result[person] = cb.checked;
+        }
+      });
+      return result;
     }
 
     function populateSelects() {
@@ -1923,6 +2003,7 @@
       addStatus.innerHTML = activeStatuses.map(v => `<option value="${v}">${v}</option>`).join("");
       srcBuyer.innerHTML = SELLERS.map(v => `<option value="${v}">${v}</option>`).join("");
 
+      renderContributorCheckboxes("src-contributors-grid", createDefaultContributors(true), "add-contrib");
       document.getElementById("src-date").value = getTodayIsoDate();
       refreshSourceSelect();
     }
@@ -1980,13 +2061,58 @@
     }
 
     function parsePrice(priceStr) {
-      const cleaned = String(priceStr || "").replace(/[^0-9.]/g, "");
+      const raw = String(priceStr ?? "").trim();
+      if (!raw) return 0;
+      const isNegative = raw.startsWith("-") || /^\(.*\)$/.test(raw);
+      const cleaned = raw.replace(/[^0-9.]/g, "");
       const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? 0 : num;
+      if (Number.isNaN(num)) return 0;
+      return isNegative ? -num : num;
+    }
+
+    function parseNumericInputValue(rawVal) {
+      const str = String(rawVal ?? "").trim();
+      if (!str) return "";
+      const num = parsePrice(str);
+      return Number.isNaN(num) ? "" : String(num);
     }
 
     function formatCurrency(num) {
-      return `$${Math.round(num).toLocaleString("en-US")}`;
+      const rounded = Math.round(Number(num) || 0);
+      if (rounded < 0) {
+        return `-$${Math.abs(rounded).toLocaleString("en-US")}`;
+      }
+      return `$${rounded.toLocaleString("en-US")}`;
+    }
+
+    function profitColorClass(val) {
+      const rounded = Math.round(Number(val) || 0);
+      if (rounded < 0) return "profit-neg";
+      if (rounded > 0) return "profit-pos";
+      return "profit-zero";
+    }
+
+    function computeSourceProfits(sourceId, sourceRecord) {
+      const normId = normalizeSourceId(sourceId);
+      const sourceItems = state.items.filter((it) => normalizeSourceId(it.source_id) === normId);
+      const sourceCost = sourceRecord ? Math.round(parsePrice(sourceRecord.cost)) : 0;
+
+      let realizedRevenue = 0;
+      let unsoldRevenue = 0;
+
+      for (const it of sourceItems) {
+        const val = Math.round(parsePrice(it.price));
+        if (it.status === "Sold" || it.status === "Archived") {
+          realizedRevenue += val;
+        } else {
+          unsoldRevenue += val;
+        }
+      }
+
+      const currentProfit = realizedRevenue - sourceCost;
+      const potentialProfit = currentProfit + unsoldRevenue;
+
+      return { currentProfit, potentialProfit };
     }
 
     function statusClass(status) {
@@ -2156,6 +2282,23 @@
 
       header.appendChild(titleWrap);
 
+      const srcRecord = grp.sourceRecord || findSourceById(grp.sourceId);
+      const profits = computeSourceProfits(grp.sourceId, srcRecord);
+
+      const metricsWrap = document.createElement("div");
+      metricsWrap.className = "source-profit-metrics";
+      metricsWrap.innerHTML = `
+        <span class="profit-metric-item">
+          <span class="profit-metric-label">Profit</span>
+          <span class="${profitColorClass(profits.currentProfit)}">${formatCurrency(profits.currentProfit)}</span>
+        </span>
+        <span class="profit-metric-item">
+          <span class="profit-metric-label">Potential</span>
+          <span class="${profitColorClass(profits.potentialProfit)}">${formatCurrency(profits.potentialProfit)}</span>
+        </span>
+      `;
+      header.appendChild(metricsWrap);
+
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "source-toggle-btn";
@@ -2180,11 +2323,8 @@
       toggleBtn.addEventListener("click", toggleGroup);
       header.addEventListener("click", toggleGroup);
 
-      if (grp.sourceId !== "") {
-        const srcRecord = grp.sourceRecord || findSourceById(grp.sourceId);
-        if (srcRecord) {
-          attachLongPress(header, () => openSourceInspectModal(srcRecord));
-        }
+      if (grp.sourceId !== "" && srcRecord) {
+        attachLongPress(header, () => openSourceInspectModal(srcRecord));
       }
 
       header.appendChild(toggleBtn);
@@ -2199,6 +2339,25 @@
 
       section.appendChild(grid);
       return section;
+    }
+
+    function buildSellerPlatformRow(item) {
+      const row = document.createElement("div");
+      row.className = "square-seller-platform";
+
+      const sellerLabel = item.seller && item.seller !== UNASSIGNED_LABEL ? item.seller : UNASSIGNED_LABEL;
+      const sellerSpan = document.createElement("span");
+      sellerSpan.textContent = sellerLabel;
+      row.appendChild(sellerSpan);
+
+      const iconHtml = renderPlatformIcon(item.platform);
+      if (iconHtml) {
+        const iconHolder = document.createElement("span");
+        iconHolder.innerHTML = iconHtml;
+        row.appendChild(iconHolder.firstElementChild);
+      }
+
+      return row;
     }
 
     function createStatusActionGroup(item) {
@@ -2277,55 +2436,6 @@
           pill.className = "square-status-pill";
           pill.textContent = item.status;
           topBar.appendChild(pill);
-
-          const miniActions = document.createElement("div");
-          miniActions.className = "square-mini-actions";
-
-          const dupBtn = document.createElement("button");
-          dupBtn.type = "button";
-          dupBtn.className = "icon-btn dup";
-          dupBtn.textContent = "⧉";
-          dupBtn.title = "Duplicate entry";
-          dupBtn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            state.items.push({
-              id: getNextId(),
-              name: item.name,
-              source_id: normalizeSourceId(item.source_id),
-              description: item.description,
-              seller: item.seller,
-              platform: item.platform,
-              price: item.price,
-              status: item.status,
-              images: [...(item.images || [])]
-            });
-            renderAllTabs();
-            await persistToSheet();
-          });
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "icon-btn delete";
-          delBtn.textContent = "🗑";
-          delBtn.title = "Delete entry";
-          delBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openConfirmModal(
-              "Delete Entry",
-              `Are you sure you want to delete '${item.name || "ID #" + item.id}' (ID #${item.id})? This ID will not be reused.`,
-              "Delete",
-              "btn-danger",
-              async () => {
-                state.items = state.items.filter((it) => it.id !== item.id);
-                renderAllTabs();
-                await persistToSheet();
-              }
-            );
-          });
-
-          miniActions.appendChild(dupBtn);
-          miniActions.appendChild(delBtn);
-          topBar.appendChild(miniActions);
           btn.appendChild(topBar);
 
           const nameEl = document.createElement("div");
@@ -2336,9 +2446,11 @@
           const bottom = document.createElement("div");
           bottom.className = "square-bottom";
 
+          bottom.appendChild(buildSellerPlatformRow(item));
+
           const priceEl = document.createElement("div");
           priceEl.className = "square-price";
-          priceEl.textContent = String(item.price || "—");
+          priceEl.textContent = item.price ? formatCurrency(parsePrice(item.price)) : "—";
           bottom.appendChild(priceEl);
 
           const actions = createStatusActionGroup(item);
@@ -2354,123 +2466,105 @@
       }
     }
 
+    // ==========================================
+    // SETTLE TAB LOGIC (FULL SOURCE COST + CONTRIBUTORS)
+    // ==========================================
     function roundToNearestMultiple(value, divisor) {
       if (divisor <= 0) return Math.round(value);
       return Math.round(value / divisor) * divisor;
     }
 
     function calculateSettlement(includedSoldItems, markSourcesSettled = false) {
-      const otherMemberCount = Math.max(1, VALID_SELLERS.length - 1);
       let totalSales = 0;
-      let totalSourcePayback = 0;
-      let totalSellerKept = 0;
-      let totalOthersPool = 0;
+      let totalSourceCost = 0;
+      let netProfit = 0;
       let unassignedCount = 0;
 
-      const owes = {};
+      const netBalance = {};
       const collectedBySeller = {};
-      const keptBySeller = {};
-      for (const s of VALID_SELLERS) {
-        owes[s] = {};
-        collectedBySeller[s] = 0;
-        keptBySeller[s] = 0;
-        for (const other of VALID_SELLERS) {
-          if (other !== s) owes[s][other] = 0;
-        }
-      }
-
-      for (const item of includedSoldItems) {
-        totalSales += Math.round(parsePrice(item.price));
-      }
-
-      let remainingPool = totalSales;
       const settledSourceNames = [];
-      const buyerPaybacks = {};
-      for (const s of VALID_SELLERS) buyerPaybacks[s] = 0;
+
+      for (const s of VALID_SELLERS) {
+        netBalance[s] = 0;
+        collectedBySeller[s] = 0;
+      }
 
       for (const src of state.sources) {
         if (src.settled) continue;
         const cost = Math.round(parsePrice(src.cost));
-        if (cost <= 0) {
-          if (markSourcesSettled) {
-            src.settled = true;
-            settledSourceNames.push(src.name);
-          }
-          continue;
+        const contributors = getActiveContributors(src);
+        const shareCost = cost / contributors.length;
+
+        totalSourceCost += cost;
+        for (const c of contributors) {
+          netBalance[c] -= shareCost;
         }
 
-        const payback = Math.min(cost, remainingPool);
-        if (payback > 0) {
-          remainingPool -= payback;
-          totalSourcePayback += payback;
-          if (VALID_SELLERS.includes(src.buyer)) {
-            buyerPaybacks[src.buyer] += payback;
-          }
-          if (markSourcesSettled && payback >= cost) {
-            src.settled = true;
-            settledSourceNames.push(src.name);
-          }
+        if (markSourcesSettled) {
+          src.settled = true;
+          settledSourceNames.push(src.name);
         }
       }
 
       for (const item of includedSoldItems) {
         const itemPrice = Math.round(parsePrice(item.price));
-        const seller = item.seller;
+        totalSales += itemPrice;
 
-        if (!VALID_SELLERS.includes(seller)) {
+        if (VALID_SELLERS.includes(item.seller)) {
+          collectedBySeller[item.seller] += itemPrice;
+        }
+
+        const srcRecord = findSourceById(item.source_id);
+        const contributors = srcRecord ? getActiveContributors(srcRecord) : [...VALID_SELLERS];
+
+        if (contributors.length === 0) {
           unassignedCount += 1;
           continue;
         }
 
-        const weight = totalSales > 0 ? itemPrice / totalSales : 0;
-        const itemNetPool = remainingPool * weight;
+        const roundedPool = roundToNearestMultiple(itemPrice, contributors.length);
+        const perContributor = roundedPool / contributors.length;
 
-        const rawOthersHalf = itemNetPool * 0.5;
-        const othersPool = roundToNearestMultiple(rawOthersHalf, otherMemberCount);
-        const sellerShare = Math.round(itemNetPool) - othersPool;
-        const perOtherMember = othersPool / otherMemberCount;
-
-        totalSellerKept += sellerShare;
-        totalOthersPool += othersPool;
-
-        collectedBySeller[seller] += itemPrice;
-        keptBySeller[seller] += sellerShare;
-
-        for (const other of VALID_SELLERS) {
-          if (other !== seller) {
-            owes[seller][other] += perOtherMember;
-          }
+        for (const c of contributors) {
+          netBalance[c] += perContributor;
         }
       }
 
-      const netTransfers = [];
-      for (let i = 0; i < VALID_SELLERS.length; i++) {
-        for (let j = i + 1; j < VALID_SELLERS.length; j++) {
-          const a = VALID_SELLERS[i];
-          const b = VALID_SELLERS[j];
-          const aOwesB = owes[a][b] || 0;
-          const bOwesA = owes[b][a] || 0;
-          if (aOwesB > bOwesA) {
-            netTransfers.push({ from: a, to: b, amount: aOwesB - bOwesA });
-          } else if (bOwesA > aOwesB) {
-            netTransfers.push({ from: b, to: a, amount: bOwesA - aOwesB });
-          }
+      netProfit = totalSales - totalSourceCost;
+
+      const debtors = [];
+      const creditors = [];
+      for (const person of VALID_SELLERS) {
+        const bal = Math.round(netBalance[person] || 0);
+        if (bal < 0) debtors.push({ person, amount: Math.abs(bal) });
+        else if (bal > 0) creditors.push({ person, amount: bal });
+      }
+
+      const transfers = [];
+      let dIdx = 0;
+      let cIdx = 0;
+      while (dIdx < debtors.length && cIdx < creditors.length) {
+        const d = debtors[dIdx];
+        const c = creditors[cIdx];
+        const pay = Math.min(d.amount, c.amount);
+        if (pay > 0) {
+          transfers.push({ from: d.person, to: c.person, amount: pay });
         }
+        d.amount -= pay;
+        c.amount -= pay;
+        if (d.amount === 0) dIdx += 1;
+        if (c.amount === 0) cIdx += 1;
       }
 
       return {
         totalSales,
-        totalSourcePayback,
-        remainingPool,
-        totalSellerKept,
-        totalOthersPool,
+        totalSourceCost,
+        netProfit,
         unassignedCount,
-        buyerPaybacks,
         settledSourceNames,
         collectedBySeller,
-        keptBySeller,
-        owes,
-        netTransfers
+        netBalance,
+        transfers
       };
     }
 
@@ -2481,7 +2575,7 @@
       const calc = calculateSettlement(includedItems, false);
 
       const settleBtn = document.getElementById("btn-all-settled");
-      settleBtn.disabled = includedItems.length === 0;
+      settleBtn.disabled = includedItems.length === 0 && !state.sources.some((s) => !s.settled);
       settleBtn.textContent = includedItems.length > 0
         ? `All Settled (${includedItems.length})`
         : "All Settled";
@@ -2496,23 +2590,19 @@
           <div class="kpi-value">${formatCurrency(calc.totalSales)}</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">SOURCE COST PAYBACKS</div>
-          <div class="kpi-value">${formatCurrency(calc.totalSourcePayback)}</div>
+          <div class="kpi-label">UNSETTLED SOURCE COSTS</div>
+          <div class="kpi-value ${profitColorClass(-calc.totalSourceCost)}">${formatCurrency(calc.totalSourceCost)}</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">SELLERS KEEP (50% ADJ.)</div>
-          <div class="kpi-value">${formatCurrency(calc.totalSellerKept)}</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-label">SHARED POOL TO PAY OUT</div>
-          <div class="kpi-value">${formatCurrency(calc.totalOthersPool)}</div>
+          <div class="kpi-label">NET PROFIT</div>
+          <div class="kpi-value ${profitColorClass(calc.netProfit)}">${formatCurrency(calc.netProfit)}</div>
         </div>
       `;
 
       const warnEl = document.getElementById("settle-warning");
       if (calc.unassignedCount > 0) {
         warnEl.style.display = "block";
-        warnEl.textContent = `${calc.unassignedCount} included sold item(s) have Seller set to "Not Assigned" and were excluded from profit split calculations.`;
+        warnEl.textContent = `${calc.unassignedCount} included sold item(s) had no contributors and were skipped.`;
       } else {
         warnEl.style.display = "none";
       }
@@ -2523,48 +2613,52 @@
         const iconHtml = src.settled
           ? `<span class="settled-icon-settled" title="Settled">✓</span>`
           : `<span class="settled-icon-unsettled" title="Unsettled">✕</span>`;
-        const buyerLabel = VALID_SELLERS.includes(src.buyer) ? src.buyer : "Unassigned";
+        const contributors = getActiveContributors(src);
         const formattedDate = formatDisplayDate(src.date);
         const dateSuffix = formattedDate ? ` · ${escapeHtmlAttr(formattedDate)}` : "";
         return `
           <li>
-            <span>${iconHtml} <strong>${escapeHtmlAttr(src.name)}</strong>${dateSuffix} (${escapeHtmlAttr(buyerLabel)})</span>
+            <span>
+              ${iconHtml} <strong>${escapeHtmlAttr(src.name)}</strong>${dateSuffix}
+              <span style="color: var(--fg-secondary); font-size: 11px;">(${escapeHtmlAttr(contributors.join(", "))})</span>
+            </span>
             <span class="amount-badge">${formatCurrency(parsePrice(src.cost))}</span>
           </li>
         `;
       });
 
-      const paybackLines = [];
-      for (const buyer of VALID_SELLERS) {
-        if (calc.buyerPaybacks[buyer] > 0) {
-          paybackLines.push(`
-            <li>
-              <span>Pay back buyer <strong>${buyer}</strong></span>
-              <span class="amount-badge">${formatCurrency(calc.buyerPaybacks[buyer])}</span>
-            </li>
-          `);
-        }
-      }
-      for (const t of calc.netTransfers) {
-        paybackLines.push(`
+      const transferLines = [];
+      for (const t of calc.transfers) {
+        transferLines.push(`
           <li>
             <span><strong>${t.from}</strong> pays <strong>${t.to}</strong></span>
-            <span class="amount-badge">${formatCurrency(t.amount)}</span>
+            <span class="amount-badge profit-pos">${formatCurrency(t.amount)}</span>
           </li>
         `);
       }
 
+      const memberNetLines = VALID_SELLERS.map((person) => {
+        const bal = Math.round(calc.netBalance[person] || 0);
+        return `
+          <li>
+            <span><strong>${person}</strong> net position</span>
+            <span class="amount-badge ${profitColorClass(bal)}">${formatCurrency(bal)}</span>
+          </li>
+        `;
+      });
+
       breakdownEl.innerHTML = `
         <div class="settle-panel">
-          <div class="settle-panel-title">Sources &amp; Cost Status</div>
+          <div class="settle-panel-title">Sources &amp; Contributors</div>
           <ul class="settle-list">
             ${sourceLines.length > 0 ? sourceLines.join("") : "<li><span style='color: var(--fg-secondary);'>No sources created yet.</span></li>"}
           </ul>
         </div>
         <div class="settle-panel">
-          <div class="settle-panel-title">Source Paybacks &amp; Net Payouts</div>
+          <div class="settle-panel-title">Transfers &amp; Contributor Net Balances</div>
           <ul class="settle-list">
-            ${paybackLines.length > 0 ? paybackLines.join("") : "<li><span style='color: var(--fg-secondary);'>All balances are even ($0 owed).</span></li>"}
+            ${transferLines.join("")}
+            ${memberNetLines.join("")}
           </ul>
         </div>
       `;
@@ -2610,11 +2704,16 @@
           nameEl.textContent = String(item.name ?? "");
           btn.appendChild(nameEl);
 
+          const bottom = document.createElement("div");
+          bottom.className = "square-bottom";
+          bottom.appendChild(buildSellerPlatformRow(item));
+
           const priceEl = document.createElement("div");
           priceEl.className = "square-price";
-          priceEl.textContent = String(item.price || "—");
-          btn.appendChild(priceEl);
+          priceEl.textContent = item.price ? formatCurrency(parsePrice(item.price)) : "—";
+          bottom.appendChild(priceEl);
 
+          btn.appendChild(bottom);
           return btn;
         });
 
@@ -2622,6 +2721,9 @@
       }
     }
 
+    // ==========================================
+    // ARCHIVED TAB (Expandable Source + Square Grid)
+    // ==========================================
     function renderArchivedGrid() {
       updateFilterSummaries();
       const fSeller = document.getElementById("arch-filter-seller").value;
@@ -2662,11 +2764,16 @@
           nameEl.textContent = String(item.name ?? "");
           btn.appendChild(nameEl);
 
+          const bottom = document.createElement("div");
+          bottom.className = "square-bottom";
+          bottom.appendChild(buildSellerPlatformRow(item));
+
           const priceEl = document.createElement("div");
           priceEl.className = "square-price";
-          priceEl.textContent = String(item.price || "—");
-          btn.appendChild(priceEl);
+          priceEl.textContent = item.price ? formatCurrency(parsePrice(item.price)) : "—";
+          bottom.appendChild(priceEl);
 
+          btn.appendChild(bottom);
           return btn;
         });
 
@@ -2675,7 +2782,7 @@
     }
 
     // ==========================================
-    // INSPECT WINDOW (VIEW IMAGES + AI + EDIT)
+    // INSPECT WINDOW (ITEM & SOURCE)
     // ==========================================
     function closeInspectModal() {
       document.getElementById("inspect-modal").classList.remove("open");
@@ -2696,6 +2803,7 @@
       const currentSourceIdStr = String(normalizeSourceId(item.source_id));
       let inspectImages = [];
       const existingRefs = normalizeImageRefs(item.images);
+      const numericPriceVal = item.price ? parseNumericInputValue(item.price) : "";
 
       form.innerHTML = `
         <div class="inspect-field">
@@ -2725,8 +2833,8 @@
           </select>
         </div>
         <div class="inspect-field">
-          <label for="insp-item-price">PRICE</label>
-          <input id="insp-item-price" type="text" value="${escapeHtmlAttr(item.price)}" />
+          <label for="insp-item-price">PRICE ($)</label>
+          <input id="insp-item-price" type="number" step="any" inputmode="decimal" value="${escapeHtmlAttr(numericPriceVal)}" />
         </div>
         <div class="inspect-field">
           <label for="insp-item-status">STATUS</label>
@@ -2742,9 +2850,11 @@
           </div>
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-ai" id="btn-ai-inspect">✦ AI Populate</button>
-          <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
-          <button type="submit" class="btn btn-settle">Save Changes</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-inspect">Delete</button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
+            <button type="submit" class="btn btn-settle">Save Changes</button>
+          </div>
         </div>
       `;
 
@@ -2790,30 +2900,19 @@
         }
       }
 
-      document.getElementById("btn-ai-inspect").addEventListener("click", async () => {
-        const nameEl = document.getElementById("insp-item-name");
-        const descEl = document.getElementById("insp-item-desc");
-        const priceEl = document.getElementById("insp-item-price");
-
-        showLoading("Asking AI to analyze item & photos...");
-        try {
-          const aiData = await runAiPopulate({
-            currentName: nameEl.value,
-            existingDescription: descEl.value,
-            existingPrice: priceEl.value,
-            images: inspectImages
-          });
-          applyAiResultToFields({
-            aiResult: aiData,
-            nameInputEl: nameEl,
-            descInputEl: descEl,
-            priceInputEl: priceEl
-          });
-        } catch (err) {
-          alert(`AI Populate failed: ${err.message}`);
-        } finally {
-          hideLoading();
-        }
+      document.getElementById("btn-delete-inspect").addEventListener("click", () => {
+        openConfirmModal(
+          "Delete Entry",
+          `Are you sure you want to delete '${item.name || "ID #" + item.id}' (ID #${item.id})? This ID will not be reused.`,
+          "Delete",
+          "btn-danger",
+          async () => {
+            state.items = state.items.filter((it) => it.id !== item.id);
+            closeInspectModal();
+            renderAllTabs();
+            await persistToSheet();
+          }
+        );
       });
 
       document.getElementById("insp-cancel-btn").addEventListener("click", closeInspectModal);
@@ -2826,13 +2925,14 @@
           return;
         }
         const selectedSourceId = normalizeSourceId(document.getElementById("insp-item-source-select").value);
+        const rawPrice = document.getElementById("insp-item-price").value.trim();
 
         item.name = nextName;
         item.source_id = selectedSourceId;
         item.description = document.getElementById("insp-item-desc").value.trim();
         item.seller = document.getElementById("insp-item-seller").value;
         item.platform = document.getElementById("insp-item-platform").value;
-        item.price = document.getElementById("insp-item-price").value.trim();
+        item.price = rawPrice !== "" ? formatCurrency(parsePrice(rawPrice)) : "";
         item.status = document.getElementById("insp-item-status").value;
         item.images = serializeImageRefs(existingRefs);
 
@@ -2847,6 +2947,7 @@
       const statusBadge = srcRecord.settled
         ? `<span class="settled-icon-settled">✓ Settled</span>`
         : `<span class="settled-icon-unsettled">✕ Unsettled</span>`;
+      const numericCostVal = parseNumericInputValue(srcRecord.cost || "0") || "0";
 
       document.getElementById("inspect-title").innerHTML = `Inspect Source #${srcRecord.id} ${statusBadge}`;
 
@@ -2860,8 +2961,8 @@
           <input id="insp-src-date" type="date" value="${escapeHtmlAttr(srcRecord.date || getTodayIsoDate())}" />
         </div>
         <div class="inspect-field">
-          <label for="insp-src-cost">COST</label>
-          <input id="insp-src-cost" type="text" value="${escapeHtmlAttr(srcRecord.cost)}" />
+          <label for="insp-src-cost">COST ($)</label>
+          <input id="insp-src-cost" type="number" step="any" inputmode="decimal" value="${escapeHtmlAttr(numericCostVal)}" />
         </div>
         <div class="inspect-field">
           <label for="insp-src-buyer">BUYER</label>
@@ -2869,16 +2970,23 @@
             ${SELLERS.map((s) => `<option value="${s}" ${srcRecord.buyer === s ? "selected" : ""}>${s}</option>`).join("")}
           </select>
         </div>
+        <div class="inspect-field">
+          <label>CONTRIBUTORS</label>
+          <div id="insp-src-contributors-grid" class="contributor-grid"></div>
+        </div>
         <label class="inspect-checkbox-row" for="insp-src-settled">
           <input id="insp-src-settled" type="checkbox" ${srcRecord.settled ? "checked" : ""} />
           <span>Cost Settled (${srcRecord.settled ? "✓ Settled" : "✕ Unsettled"})</span>
         </label>
         <div class="modal-actions">
-          <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
-          <button type="submit" class="btn btn-settle">Save Source</button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-cancel" id="insp-cancel-btn">Close</button>
+            <button type="submit" class="btn btn-settle">Save Source</button>
+          </div>
         </div>
       `;
 
+      renderContributorCheckboxes("insp-src-contributors-grid", srcRecord.isContributor, "insp-contrib");
       document.getElementById("insp-cancel-btn").addEventListener("click", closeInspectModal);
 
       form.onsubmit = async (e) => {
@@ -2899,10 +3007,19 @@
           return;
         }
 
+        const contribMap = readContributorCheckboxes("insp-src-contributors-grid");
+        if (!VALID_SELLERS.some((s) => contribMap[s])) {
+          alert("Select at least one contributor for this source.");
+          return;
+        }
+
+        const rawCost = document.getElementById("insp-src-cost").value.trim();
+
         srcRecord.name = nextName;
         srcRecord.date = nextDate;
-        srcRecord.cost = document.getElementById("insp-src-cost").value.trim() || "0";
+        srcRecord.cost = formatCurrency(parsePrice(rawCost || "0"));
         srcRecord.buyer = document.getElementById("insp-src-buyer").value;
+        srcRecord.isContributor = contribMap;
         srcRecord.settled = document.getElementById("insp-src-settled").checked;
 
         closeInspectModal();
@@ -2992,7 +3109,6 @@
       const priceInput = document.getElementById("add-price");
       const statusSelect = document.getElementById("add-status");
       const submitBtn = document.getElementById("btn-submit");
-      const aiAddBtn = document.getElementById("btn-ai-add");
       const form = document.getElementById("add-form");
 
       const updateItemSubmitState = () => {
@@ -3004,35 +3120,13 @@
       nameInput.addEventListener("input", updateItemSubmitState);
       updateItemSubmitState();
 
-      aiAddBtn.addEventListener("click", async () => {
-        showLoading("Asking AI to analyze item details...");
-        try {
-          const aiData = await runAiPopulate({
-            currentName: nameInput.value,
-            existingDescription: descInput.value,
-            existingPrice: priceInput.value,
-            images: []
-          });
-          applyAiResultToFields({
-            aiResult: aiData,
-            nameInputEl: nameInput,
-            descInputEl: descInput,
-            priceInputEl: priceInput,
-            onAfterNameApplied: updateItemSubmitState
-          });
-        } catch (err) {
-          alert(`AI Populate failed: ${err.message}`);
-        } finally {
-          hideLoading();
-        }
-      });
-
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const nameVal = nameInput.value.trim();
         if (!nameVal) return;
 
         const chosenSourceId = normalizeSourceId(sourceSelect.value);
+        const rawPrice = priceInput.value.trim();
 
         state.items.push({
           id: getNextId(),
@@ -3041,7 +3135,7 @@
           description: descInput.value.trim(),
           seller: sellerSelect.value,
           platform: platformSelect.value,
-          price: priceInput.value.trim(),
+          price: rawPrice !== "" ? formatCurrency(parsePrice(rawPrice)) : "",
           status: statusSelect.value,
           images: []
         });
@@ -3081,6 +3175,12 @@
         const rawName = srcNameInput.value.trim();
         if (!rawName || rawName === UNASSIGNED_LABEL) return;
 
+        const contribMap = readContributorCheckboxes("src-contributors-grid");
+        if (!VALID_SELLERS.some((s) => contribMap[s])) {
+          alert("Select at least one contributor for this source.");
+          return;
+        }
+
         const dateVal = srcDateInput.value || getTodayIsoDate();
         const existing = state.sources.find(
           (s) => s.name.toLowerCase() === rawName.toLowerCase() && String(s.date || "") === dateVal
@@ -3090,15 +3190,17 @@
           id: existing ? existing.id : null,
           name: rawName,
           date: dateVal,
-          cost: srcCostInput.value.trim() || "0",
+          cost: formatCurrency(parsePrice(srcCostInput.value.trim() || "0")),
           buyer: srcBuyerSelect.value,
-          settled: false
+          settled: false,
+          isContributor: contribMap
         });
 
         srcNameInput.value = "";
         srcDateInput.value = getTodayIsoDate();
         srcCostInput.value = "";
         srcBuyerSelect.value = SELLERS[0];
+        renderContributorCheckboxes("src-contributors-grid", createDefaultContributors(true), "add-contrib");
         updateSourceSubmitState();
 
         renderAllTabs();
@@ -3135,11 +3237,12 @@
         document.getElementById("btn-all-settled").addEventListener("click", () => {
           const soldItems = state.items.filter((it) => it.status === "Sold");
           const toArchive = soldItems.filter((it) => settleIncludedMap.get(it.id) !== false);
-          if (toArchive.length === 0) return;
+          const hasUnsettledSources = state.sources.some((s) => !s.settled);
+          if (toArchive.length === 0 && !hasUnsettledSources) return;
 
           openConfirmModal(
             "Mark All Settled",
-            `Settle unsettled source costs from included sold revenue, mark covered sources settled, and archive ${toArchive.length} sold item(s)?`,
+            `Settle full costs of unsettled sources (even if profit is negative), split among each source's contributors, and archive ${toArchive.length} included sold item(s)?`,
             "All Settled",
             "btn-settle",
             async () => {
