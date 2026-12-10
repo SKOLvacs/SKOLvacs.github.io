@@ -1909,31 +1909,59 @@
       return folderMatch ? folderMatch[1] : "";
     }
 
+    async function requestAppsScriptImages(fileNames) {
+      if (!Array.isArray(fileNames) || fileNames.length === 0) {
+        return { images: [], errors: [] };
+      }
+      const resp = await fetch(WEB_APP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_images",
+          fileNames
+        })
+      });
+      const rawText = await resp.text();
+      const data = parseJsonSafe(rawText);
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || "Failed to load images from Drive.");
+      }
+      return {
+        images: Array.isArray(data.images) ? data.images : [],
+        errors: Array.isArray(data.errors) ? data.errors.filter(Boolean) : []
+      };
+    }
+
+    function refsRequireUpfrontServerFetch(refs) {
+      return normalizeImageRefs(refs).some((r) => {
+        const val = r.url || r.name;
+        if (!val || val.startsWith("data:")) return false;
+        if (extractDriveFileId(val)) return false;
+        if (extractDriveFolderId(val)) return true;
+        return !/^https?:\/\//i.test(val);
+      });
+    }
+
     async function fetchImagesFromDrive(refs) {
       const parsedRefs = normalizeImageRefs(refs);
       if (parsedRefs.length === 0) return [];
 
       const namesToLookup = parsedRefs
         .map((r) => r.url || r.name)
-        .filter((val) => val && !val.startsWith("data:") && (!/^https?:\/\//i.test(val) || Boolean(extractDriveFileId(val)) || Boolean(extractDriveFolderId(val))));
+        .filter((val) => {
+          if (!val || val.startsWith("data:")) return false;
+          if (extractDriveFileId(val)) return false;
+          return Boolean(extractDriveFolderId(val)) || !/^https?:\/\//i.test(val);
+        });
+
       const fetchedByKey = new Map();
+      let serverErrors = [];
 
       if (namesToLookup.length > 0) {
-        const resp = await fetch(WEB_APP_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "get_images",
-            fileNames: namesToLookup
-          })
-        });
-        const rawText = await resp.text();
-        const data = parseJsonSafe(rawText);
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || "Failed to load images from Drive.");
-        }
-        for (const im of (Array.isArray(data.images) ? data.images : [])) {
+        const { images, errors } = await requestAppsScriptImages(namesToLookup);
+        serverErrors = errors;
+        for (const im of images) {
           const key = String(im.requestKey || im.fileName || "").trim();
           if (!key) continue;
           if (!fetchedByKey.has(key)) fetchedByKey.set(key, []);
@@ -1941,14 +1969,25 @@
         }
       }
 
-      return parsedRefs.flatMap((r) => {
+      let directDriveIndex = 0;
+      const results = parsedRefs.flatMap((r) => {
         const lookupKey = r.url || r.name;
+        const driveFileId = extractDriveFileId(lookupKey);
+        if (driveFileId) {
+          directDriveIndex += 1;
+          const displayLabel = r.name && r.name !== lookupKey ? r.name : `Image ${directDriveIndex}`;
+          return [{
+            fileName: displayLabel,
+            mimeType: "image/jpeg",
+            dataUrl: `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w1000`,
+            fallbackRequestKey: lookupKey,
+            openUrl: lookupKey,
+            base64: ""
+          }];
+        }
+
         const remoteList = fetchedByKey.get(lookupKey) || fetchedByKey.get(r.name);
         if (remoteList && remoteList.length > 0) {
-          const driveFileId = extractDriveFileId(lookupKey);
-          const fallbackUrl = driveFileId
-            ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w800`
-            : "";
           return remoteList.map((remote) => {
             const mimeType = remote.mimeType || "image/jpeg";
             const dataUrl = remote.dataUrl || (remote.base64 ? `data:${mimeType};base64,${remote.base64}` : "");
@@ -1956,23 +1995,25 @@
               fileName: remote.fileName || r.name,
               mimeType,
               dataUrl,
-              fallbackUrl,
+              fallbackRequestKey: "",
+              openUrl: r.url || "",
               base64: remote.base64 || ""
             };
           });
         }
-        const driveFileId = extractDriveFileId(lookupKey);
-        const directUrl = driveFileId
-          ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w800`
-          : (r.url || (/^https?:\/\//i.test(r.name) || r.name.startsWith("data:") ? r.name : ""));
+
+        const directUrl = r.url || (/^https?:\/\//i.test(r.name) || r.name.startsWith("data:") ? r.name : "");
         return [{
           fileName: r.name || r.url,
           mimeType: "image/jpeg",
           dataUrl: directUrl,
-          fallbackUrl: "",
+          fallbackRequestKey: "",
+          openUrl: r.url || "",
           base64: ""
         }];
       });
+      results.errors = serverErrors;
+      return results;
     }
 
     function getNextId() {
@@ -2912,9 +2953,14 @@
       const previewGridEl = document.getElementById("insp-images-preview");
 
       const renderInspectThumbs = () => {
-        statusTextEl.textContent = inspectImages.length
-          ? inspectImages.map((im) => im.fileName).join(", ")
-          : "No images linked";
+        const errList = Array.isArray(inspectImages.errors) ? inspectImages.errors : [];
+        if (errList.length > 0) {
+          statusTextEl.textContent = `Drive error: ${errList.join(" | ")}`;
+        } else {
+          statusTextEl.textContent = inspectImages.length
+            ? inspectImages.map((im) => im.fileName).join(", ")
+            : "No images linked";
+        }
         previewGridEl.innerHTML = "";
         inspectImages.forEach((im) => {
           const card = document.createElement("div");
@@ -2924,17 +2970,39 @@
           lbl.className = "image-thumb-label";
           lbl.textContent = im.fileName;
 
+          if (im.openUrl) {
+            card.style.cursor = "pointer";
+            card.title = "Open full image in new tab";
+            card.addEventListener("click", () => {
+              window.open(im.openUrl, "_blank", "noopener,noreferrer");
+            });
+          }
+
           if (im.dataUrl) {
             const img = document.createElement("img");
-            let triedFallback = false;
-            img.addEventListener("error", () => {
-              if (!triedFallback && im.fallbackUrl && img.src !== im.fallbackUrl) {
-                triedFallback = true;
-                img.src = im.fallbackUrl;
-              } else {
-                img.style.display = "none";
-                lbl.textContent = `${im.fileName} (unavailable)`;
+            let triedServerFallback = false;
+            img.addEventListener("error", async () => {
+              if (!triedServerFallback && im.fallbackRequestKey) {
+                triedServerFallback = true;
+                try {
+                  const { images, errors } = await requestAppsScriptImages([im.fallbackRequestKey]);
+                  const remote = images[0];
+                  if (remote) {
+                    const mimeType = remote.mimeType || "image/jpeg";
+                    const dataUrl = remote.dataUrl || (remote.base64 ? `data:${mimeType};base64,${remote.base64}` : "");
+                    if (dataUrl) {
+                      if (remote.fileName) lbl.textContent = remote.fileName;
+                      img.src = dataUrl;
+                      return;
+                    }
+                  }
+                  if (errors.length > 0) {
+                    statusTextEl.textContent = `Drive error: ${errors.join(" | ")}`;
+                  }
+                } catch (_) {}
               }
+              img.style.display = "none";
+              lbl.textContent = `${im.fileName} (unavailable)`;
             });
             img.src = im.dataUrl;
             img.alt = im.fileName;
@@ -2948,14 +3016,15 @@
       };
 
       if (existingRefs.length > 0) {
-        showLoading("LOADING");
+        const needsLoadingOverlay = refsRequireUpfrontServerFetch(existingRefs);
+        if (needsLoadingOverlay) showLoading("LOADING");
         try {
           inspectImages = await fetchImagesFromDrive(existingRefs);
           renderInspectThumbs();
         } catch (err) {
           statusTextEl.textContent = `Could not load images: ${err.message}`;
         } finally {
-          hideLoading();
+          if (needsLoadingOverlay) hideLoading();
         }
       }
 

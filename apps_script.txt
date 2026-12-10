@@ -418,7 +418,46 @@ function isWebSafeImageMime_(mime) {
   return m === "image/jpeg" || m === "image/jpg" || m === "image/png" || m === "image/gif" || m === "image/webp";
 }
 
-function readDriveImagePayload_(file, requestKey) {
+function fetchDriveV3ThumbnailBlob_(fileId, oauthToken, errors) {
+  if (!fileId || !oauthToken) return null;
+  try {
+    const metaUrl = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id,name,mimeType,thumbnailLink&supportsAllDrives=true";
+    const metaResp = UrlFetchApp.fetch(metaUrl, {
+      method: "get",
+      headers: { Authorization: "Bearer " + oauthToken },
+      muteHttpExceptions: true
+    });
+    const metaCode = metaResp.getResponseCode();
+    if (metaCode < 200 || metaCode >= 300) {
+      if (errors) errors.push("Drive metadata (" + metaCode + "): " + metaResp.getContentText().slice(0, 140));
+      return null;
+    }
+    const meta = JSON.parse(metaResp.getContentText() || "{}");
+    if (!meta.thumbnailLink) {
+      if (errors) errors.push("No thumbnailLink for file " + fileId);
+      return null;
+    }
+    const resizedUrl = String(meta.thumbnailLink).replace(/=s\d+.*$/, "=s600");
+    let thumbResp = UrlFetchApp.fetch(resizedUrl, { method: "get", muteHttpExceptions: true });
+    if (thumbResp.getResponseCode() < 200 || thumbResp.getResponseCode() >= 300) {
+      thumbResp = UrlFetchApp.fetch(resizedUrl, {
+        method: "get",
+        headers: { Authorization: "Bearer " + oauthToken },
+        muteHttpExceptions: true
+      });
+    }
+    if (thumbResp.getResponseCode() < 200 || thumbResp.getResponseCode() >= 300) {
+      if (errors) errors.push("Thumbnail fetch (" + thumbResp.getResponseCode() + ") for " + fileId);
+      return null;
+    }
+    return thumbResp.getBlob();
+  } catch (err) {
+    if (errors) errors.push(err && err.message ? err.message : String(err));
+    return null;
+  }
+}
+
+function readDriveImagePayload_(file, requestKey, oauthToken, errors) {
   if (!file) return null;
   let blob = null;
   const fileMime = String(file.getMimeType() || "").toLowerCase();
@@ -429,8 +468,7 @@ function readDriveImagePayload_(file, requestKey) {
     fileSize = 0;
   }
 
-  // Use original blob only for compact, browser-renderable images;
-  // otherwise prefer Drive's converted PNG/JPEG thumbnail (handles HEIC & large photos).
+  // 1. Compact, browser-renderable image: use original blob directly.
   if (isWebSafeImageMime_(fileMime) && fileSize > 0 && fileSize <= 750 * 1024) {
     try {
       blob = file.getBlob();
@@ -439,6 +477,7 @@ function readDriveImagePayload_(file, requestKey) {
     }
   }
 
+  // 2. Native DriveApp thumbnail.
   if (!blob) {
     try {
       blob = file.getThumbnail();
@@ -447,6 +486,12 @@ function readDriveImagePayload_(file, requestKey) {
     }
   }
 
+  // 3. Drive API v3 thumbnailLink (handles HEIC & large photos where getThumbnail() is null).
+  if (!blob) {
+    blob = fetchDriveV3ThumbnailBlob_(file.getId(), oauthToken, errors);
+  }
+
+  // 4. Larger web-safe original blob fallback.
   if (!blob && isWebSafeImageMime_(fileMime) && fileSize <= 5 * 1024 * 1024) {
     try {
       blob = file.getBlob();
@@ -471,7 +516,14 @@ function readDriveImagePayload_(file, requestKey) {
 function handleGetImages_(fileNames) {
   const names = Array.isArray(fileNames) ? fileNames : [];
   const images = [];
+  const errors = [];
   let defaultFolder = null;
+  let oauthToken = "";
+  try {
+    oauthToken = ScriptApp.getOAuthToken();
+  } catch (_) {
+    oauthToken = "";
+  }
 
   for (const name of names) {
     const clean = String(name || "").trim();
@@ -486,10 +538,12 @@ function handleGetImages_(fileNames) {
           const f = folderFiles.next();
           const mime = String(f.getMimeType() || "").toLowerCase();
           if (mime && !mime.startsWith("image/")) continue;
-          const item = readDriveImagePayload_(f, clean);
+          const item = readDriveImagePayload_(f, clean, oauthToken, errors);
           if (item) images.push(item);
         }
-      } catch (_) {}
+      } catch (err) {
+        errors.push("Folder " + driveFolderId + ": " + (err && err.message ? err.message : String(err)));
+      }
       continue;
     }
 
@@ -498,7 +552,8 @@ function handleGetImages_(fileNames) {
     if (driveFileId) {
       try {
         file = DriveApp.getFileById(driveFileId);
-      } catch (_) {
+      } catch (err) {
+        errors.push("File " + driveFileId + ": " + (err && err.message ? err.message : String(err)));
         file = null;
       }
     } else {
@@ -506,17 +561,21 @@ function handleGetImages_(fileNames) {
       const files = defaultFolder.getFilesByName(clean);
       if (files.hasNext()) {
         file = files.next();
+      } else {
+        errors.push("Not found in SalesManager_Images: " + clean);
       }
     }
 
     if (file) {
       try {
-        const item = readDriveImagePayload_(file, clean);
+        const item = readDriveImagePayload_(file, clean, oauthToken, errors);
         if (item) images.push(item);
-      } catch (_) {}
+      } catch (err) {
+        errors.push("Read " + clean + ": " + (err && err.message ? err.message : String(err)));
+      }
     }
   }
-  return { ok: true, images: images };
+  return { ok: true, images: images, errors: errors };
 }
 
 function handleAiPopulate_(payload) {
