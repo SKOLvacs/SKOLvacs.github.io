@@ -1474,7 +1474,7 @@
   <!-- BLOCKING LOADING OVERLAY -->
   <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
     <div class="spinner"></div>
-    <div id="loading-text" class="loading-text">Syncing with Google Sheet...</div>
+    <div id="loading-text" class="loading-text">LOADING</div>
   </div>
 
   <script>
@@ -1560,7 +1560,7 @@
       return raw;
     }
 
-    function showLoading(message = "Syncing with Google Sheet...") {
+    function showLoading(message = "LOADING") {
       activeNetworkOps += 1;
       const textEl = document.getElementById("loading-text");
       const overlayEl = document.getElementById("loading-overlay");
@@ -1824,7 +1824,7 @@
 
     async function fetchFromSheet() {
       setStatusBanner("Syncing...");
-      showLoading("Loading from Google Sheet...");
+      showLoading("LOADING");
       try {
         const resp = await fetch(WEB_APP_URL, { method: "GET", redirect: "follow" });
         const rawText = await resp.text();
@@ -1843,11 +1843,11 @@
         state.sources = sources;
         state.items = items;
         saveLocalCache();
-        setStatusBanner("Synced with Google Sheet");
+        setStatusBanner("Synced");
       } catch (err) {
         loadLocalCache();
         setStatusBanner("Offline / Cache mode");
-        alert(`Could not load from Google Sheet: ${err.message}`);
+        alert(`Could not load data: ${err.message}`);
       } finally {
         hideLoading();
       }
@@ -1862,7 +1862,7 @@
       state.last_id = Math.max(state.last_id, maxExisting);
       saveLocalCache();
       setStatusBanner("Saving...");
-      showLoading("Saving to Google Sheet...");
+      showLoading("SAVE");
       try {
         const resp = await fetch(WEB_APP_URL, {
           method: "POST",
@@ -1879,10 +1879,10 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || "Failed to save sheet.");
         }
-        setStatusBanner("Saved to Google Sheet");
+        setStatusBanner("Saved");
       } catch (err) {
         setStatusBanner("Saved locally (sync error)");
-        alert(`Saved locally, but failed to sync to Google Sheet: ${err.message}`);
+        alert(`Saved locally, but failed to sync: ${err.message}`);
       } finally {
         hideLoading();
       }
@@ -1891,14 +1891,32 @@
     // ==========================================
     // DRIVE IMAGE VIEWING
     // ==========================================
+    function extractDriveFileId(value) {
+      const str = String(value || "").trim();
+      if (!str || !/drive\.google\.com/i.test(str)) return "";
+      if (/\/folders\//i.test(str)) return "";
+      const pathMatch = /\/file\/d\/([a-zA-Z0-9_-]+)/.exec(str);
+      if (pathMatch) return pathMatch[1];
+      const queryMatch = /[?&]id=([a-zA-Z0-9_-]+)/.exec(str);
+      if (queryMatch) return queryMatch[1];
+      return "";
+    }
+
+    function extractDriveFolderId(value) {
+      const str = String(value || "").trim();
+      if (!str || !/drive\.google\.com/i.test(str)) return "";
+      const folderMatch = /\/folders\/([a-zA-Z0-9_-]+)/.exec(str);
+      return folderMatch ? folderMatch[1] : "";
+    }
+
     async function fetchImagesFromDrive(refs) {
       const parsedRefs = normalizeImageRefs(refs);
       if (parsedRefs.length === 0) return [];
 
       const namesToLookup = parsedRefs
-        .map((r) => r.name)
-        .filter((n) => n && !/^https?:\/\//i.test(n) && !n.startsWith("data:"));
-      let fetchedByName = new Map();
+        .map((r) => r.url || r.name)
+        .filter((val) => val && !val.startsWith("data:") && (!/^https?:\/\//i.test(val) || Boolean(extractDriveFileId(val)) || Boolean(extractDriveFolderId(val))));
+      const fetchedByKey = new Map();
 
       if (namesToLookup.length > 0) {
         const resp = await fetch(WEB_APP_URL, {
@@ -1916,27 +1934,44 @@
           throw new Error((data && data.error) || "Failed to load images from Drive.");
         }
         for (const im of (Array.isArray(data.images) ? data.images : [])) {
-          fetchedByName.set(String(im.fileName || "").trim(), im);
+          const key = String(im.requestKey || im.fileName || "").trim();
+          if (!key) continue;
+          if (!fetchedByKey.has(key)) fetchedByKey.set(key, []);
+          fetchedByKey.get(key).push(im);
         }
       }
 
-      return parsedRefs.map((r) => {
-        const remote = fetchedByName.get(r.name);
-        if (remote) {
-          return {
-            fileName: remote.fileName || r.name,
-            mimeType: remote.mimeType || "image/jpeg",
-            dataUrl: remote.dataUrl || "",
-            base64: remote.base64 || ""
-          };
+      return parsedRefs.flatMap((r) => {
+        const lookupKey = r.url || r.name;
+        const remoteList = fetchedByKey.get(lookupKey) || fetchedByKey.get(r.name);
+        if (remoteList && remoteList.length > 0) {
+          const driveFileId = extractDriveFileId(lookupKey);
+          const fallbackUrl = driveFileId
+            ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w800`
+            : "";
+          return remoteList.map((remote) => {
+            const mimeType = remote.mimeType || "image/jpeg";
+            const dataUrl = remote.dataUrl || (remote.base64 ? `data:${mimeType};base64,${remote.base64}` : "");
+            return {
+              fileName: remote.fileName || r.name,
+              mimeType,
+              dataUrl,
+              fallbackUrl,
+              base64: remote.base64 || ""
+            };
+          });
         }
-        const directUrl = r.url || (/^https?:\/\//i.test(r.name) || r.name.startsWith("data:") ? r.name : "");
-        return {
+        const driveFileId = extractDriveFileId(lookupKey);
+        const directUrl = driveFileId
+          ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w800`
+          : (r.url || (/^https?:\/\//i.test(r.name) || r.name.startsWith("data:") ? r.name : ""));
+        return [{
           fileName: r.name || r.url,
           mimeType: "image/jpeg",
           dataUrl: directUrl,
+          fallbackUrl: "",
           base64: ""
-        };
+        }];
       });
     }
 
@@ -2885,16 +2920,27 @@
           const card = document.createElement("div");
           card.className = "image-thumb-card";
 
+          const lbl = document.createElement("div");
+          lbl.className = "image-thumb-label";
+          lbl.textContent = im.fileName;
+
           if (im.dataUrl) {
             const img = document.createElement("img");
+            let triedFallback = false;
+            img.addEventListener("error", () => {
+              if (!triedFallback && im.fallbackUrl && img.src !== im.fallbackUrl) {
+                triedFallback = true;
+                img.src = im.fallbackUrl;
+              } else {
+                img.style.display = "none";
+                lbl.textContent = `${im.fileName} (unavailable)`;
+              }
+            });
             img.src = im.dataUrl;
             img.alt = im.fileName;
             card.appendChild(img);
           }
 
-          const lbl = document.createElement("div");
-          lbl.className = "image-thumb-label";
-          lbl.textContent = im.fileName;
           card.appendChild(lbl);
 
           previewGridEl.appendChild(card);
@@ -2902,7 +2948,7 @@
       };
 
       if (existingRefs.length > 0) {
-        showLoading("Loading images...");
+        showLoading("LOADING");
         try {
           inspectImages = await fetchImagesFromDrive(existingRefs);
           renderInspectThumbs();

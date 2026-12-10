@@ -1,0 +1,591 @@
+const ITEMS_SHEET_NAME = "Items";
+const SOURCES_SHEET_NAME = "Sources";
+const LAST_ID_PROP_KEY = "last_id";
+const CONTRIBUTOR_NAMES = ["Jake", "Joe", "Vlad"];
+
+const ITEM_HEADERS = [
+  "id",
+  "name",
+  "source_id",
+  "description",
+  "seller",
+  "platform",
+  "price",
+  "status",
+  "images"
+];
+
+const SOURCE_HEADERS = [
+  "id",
+  "name",
+  "date",
+  "cost",
+  "buyer",
+  "settled",
+  "contributors"
+];
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return sheet;
+  }
+
+  const lastCol = Math.max(sheet.getLastColumn(), headers.length);
+  const existingHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map((h) => String(h || "").trim());
+  const headersMatch = headers.every((h, idx) => existingHeaders[idx] === h);
+
+  if (!headersMatch) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  }
+  return sheet;
+}
+
+function parseBool(val) {
+  if (val === true) return true;
+  if (val === false) return false;
+  const s = String(val ?? "").trim().toLowerCase();
+  return s === "true" || s === "1" || s === "yes";
+}
+
+function normalizeSourceId(val) {
+  if (val === null || val === undefined) return "";
+  const str = String(val).trim();
+  if (!str) return "";
+  const num = Number(str);
+  return Number.isNaN(num) || num <= 0 ? "" : num;
+}
+
+function normalizeContributorsMap(rawContrib) {
+  const map = {};
+  for (let i = 0; i < CONTRIBUTOR_NAMES.length; i++) {
+    map[CONTRIBUTOR_NAMES[i]] = true;
+  }
+
+  if (!rawContrib) return map;
+
+  let parsed = rawContrib;
+  if (typeof rawContrib === "string") {
+    const trimmed = rawContrib.trim();
+    if (!trimmed) return map;
+
+    if (trimmed.startsWith("{")) {
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (_) {
+        parsed = null;
+      }
+    } else {
+      // Also supports comma/pipe-separated names in the sheet cell, e.g. "Jake, Joe"
+      const parts = trimmed.split(/[,;|]+/).map((p) => p.trim().toLowerCase()).filter(Boolean);
+      if (parts.length > 0) {
+        for (let i = 0; i < CONTRIBUTOR_NAMES.length; i++) {
+          const person = CONTRIBUTOR_NAMES[i];
+          map[person] = parts.indexOf(person.toLowerCase()) !== -1;
+        }
+        return map;
+      }
+    }
+  }
+
+  if (Array.isArray(parsed)) {
+    const lowerSet = parsed.map((x) => String(x || "").trim().toLowerCase());
+    for (let i = 0; i < CONTRIBUTOR_NAMES.length; i++) {
+      const person = CONTRIBUTOR_NAMES[i];
+      map[person] = lowerSet.indexOf(person.toLowerCase()) !== -1;
+    }
+    return map;
+  }
+
+  if (parsed && typeof parsed === "object") {
+    for (let i = 0; i < CONTRIBUTOR_NAMES.length; i++) {
+      const person = CONTRIBUTOR_NAMES[i];
+      if (parsed[person] !== undefined) {
+        map[person] = parseBool(parsed[person]);
+      }
+    }
+  }
+
+  return map;
+}
+
+function formatContributorsCell(rawContrib) {
+  const map = normalizeContributorsMap(rawContrib);
+  return JSON.stringify(map);
+}
+
+function parseImagesCell_(rawVal) {
+  if (Array.isArray(rawVal)) {
+    return rawVal.map((s) => String(s || "").trim()).filter(Boolean);
+  }
+  const str = String(rawVal ?? "").trim();
+  if (!str) return [];
+  if (str.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) {
+        return parsed.map((s) => String(s || "").trim()).filter(Boolean);
+      }
+    } catch (_) {}
+  }
+  return str.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+function formatImagesCell_(rawVal) {
+  return parseImagesCell_(rawVal).join(", ");
+}
+
+function readItems(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  const totalCols = Math.max(sheet.getLastColumn(), ITEM_HEADERS.length);
+  const headerRow = sheet.getRange(1, 1, 1, totalCols).getValues()[0]
+    .map((h) => String(h || "").trim().toLowerCase());
+  const colIdx = (name, fallback) => {
+    const found = headerRow.indexOf(name);
+    return found !== -1 ? found : fallback;
+  };
+
+  const idxId = colIdx("id", 0);
+  const idxName = colIdx("name", 1);
+  const idxSourceId = colIdx("source_id", 2);
+  const idxDesc = colIdx("description", 3);
+  const idxSeller = colIdx("seller", 4);
+  const idxPlatform = colIdx("platform", 5);
+  const idxPrice = colIdx("price", 6);
+  const idxStatus = colIdx("status", 7);
+  let idxImages = colIdx("images", -1);
+  if (idxImages === -1) idxImages = colIdx("image_links", -1);
+  if (idxImages === -1) idxImages = colIdx("imagelinks", 8);
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, totalCols).getValues();
+  const items = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const id = Number(r[idxId]) || 0;
+    const name = String(r[idxName] ?? "").trim();
+    if (!id && !name) continue;
+
+    items.push({
+      id: id,
+      name: name,
+      source_id: normalizeSourceId(r[idxSourceId]),
+      description: String(r[idxDesc] ?? ""),
+      seller: String(r[idxSeller] ?? "").trim() || "Not Assigned",
+      platform: String(r[idxPlatform] ?? "").trim() || "None",
+      price: String(r[idxPrice] ?? ""),
+      status: String(r[idxStatus] ?? "").trim() || "Not Listed",
+      images: idxImages >= 0 && idxImages < r.length ? parseImagesCell_(r[idxImages]) : []
+    });
+  }
+
+  return items;
+}
+
+function readSources(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, SOURCE_HEADERS.length).getValues();
+  const sources = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const id = Number(r[0]) || 0;
+    const name = String(r[1] ?? "").trim();
+    if (!id && !name) continue;
+    if (name === "Not Assigned") continue;
+
+    const rawDate = r[2];
+    const formattedDate = rawDate instanceof Date
+      ? Utilities.formatDate(rawDate, Session.getScriptTimeZone(), "yyyy-MM-dd")
+      : String(rawDate ?? "").trim();
+
+    sources.push({
+      id: id,
+      name: name,
+      date: formattedDate,
+      cost: String(r[3] ?? "0"),
+      buyer: String(r[4] ?? "").trim() || "Not Assigned",
+      settled: parseBool(r[5]),
+      isContributor: normalizeContributorsMap(r[6])
+    });
+  }
+
+  return sources;
+}
+
+function writeItems(sheet, items) {
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, ITEM_HEADERS.length).setValues([ITEM_HEADERS]);
+
+  if (!Array.isArray(items) || items.length === 0) return;
+
+  const outRows = items.map((it) => [
+    Number(it.id) || 0,
+    String(it.name ?? ""),
+    normalizeSourceId(it.source_id),
+    String(it.description ?? ""),
+    String(it.seller ?? "").trim() || "Not Assigned",
+    String(it.platform ?? "").trim() || "None",
+    String(it.price ?? ""),
+    String(it.status ?? "").trim() || "Not Listed",
+    formatImagesCell_(it.images !== undefined ? it.images : (it.image_links !== undefined ? it.image_links : it.imageLinks))
+  ]);
+
+  sheet.getRange(2, 1, outRows.length, ITEM_HEADERS.length).setValues(outRows);
+}
+
+function writeSources(sheet, sources) {
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, SOURCE_HEADERS.length).setValues([SOURCE_HEADERS]);
+
+  if (!Array.isArray(sources) || sources.length === 0) return;
+
+  const outRows = sources.map((src) => [
+    Number(src.id) || 0,
+    String(src.name ?? "").trim(),
+    String(src.date ?? "").trim(),
+    String(src.cost ?? "0"),
+    String(src.buyer ?? "").trim() || "Not Assigned",
+    parseBool(src.settled),
+    formatContributorsCell(src.isContributor)
+  ]);
+
+  sheet.getRange(2, 1, outRows.length, SOURCE_HEADERS.length).setValues(outRows);
+}
+
+function computeMaxId(items, sources, propLastId) {
+  let maxId = Number(propLastId) || 0;
+  for (const it of items) {
+    const id = Number(it.id) || 0;
+    if (id > maxId) maxId = id;
+    const sid = Number(it.source_id) || 0;
+    if (sid > maxId) maxId = sid;
+  }
+  for (const src of sources) {
+    const id = Number(src.id) || 0;
+    if (id > maxId) maxId = id;
+  }
+  return maxId;
+}
+
+function doGet(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const itemsSheet = getOrCreateSheet(ss, ITEMS_SHEET_NAME, ITEM_HEADERS);
+    const sourcesSheet = getOrCreateSheet(ss, SOURCES_SHEET_NAME, SOURCE_HEADERS);
+
+    const items = readItems(itemsSheet);
+    const sources = readSources(sourcesSheet);
+    const props = PropertiesService.getScriptProperties();
+    const lastId = computeMaxId(items, sources, props.getProperty(LAST_ID_PROP_KEY));
+    props.setProperty(LAST_ID_PROP_KEY, String(lastId));
+
+    return jsonResponse({
+      ok: true,
+      last_id: lastId,
+      items: items,
+      sources: sources
+    });
+  } catch (err) {
+    return jsonResponse({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_) {}
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+
+    const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const payload = JSON.parse(rawBody);
+
+    if (payload && payload.action === "get_images") {
+      return jsonResponse(handleGetImages_(payload.fileNames));
+    }
+    if (payload && payload.action === "upload_image") {
+      return jsonResponse(handleUploadImage_(payload));
+    }
+    if (payload && payload.action === "ai_populate") {
+      return jsonResponse(handleAiPopulate_(payload));
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const itemsSheet = getOrCreateSheet(ss, ITEMS_SHEET_NAME, ITEM_HEADERS);
+    const sourcesSheet = getOrCreateSheet(ss, SOURCES_SHEET_NAME, SOURCE_HEADERS);
+
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    const sources = Array.isArray(payload.sources) ? payload.sources : [];
+
+    writeItems(itemsSheet, items);
+    writeSources(sourcesSheet, sources);
+
+    const props = PropertiesService.getScriptProperties();
+    const lastId = computeMaxId(items, sources, payload.last_id);
+    props.setProperty(LAST_ID_PROP_KEY, String(lastId));
+
+    return jsonResponse({
+      ok: true,
+      last_id: lastId,
+      item_count: items.length,
+      source_count: sources.length
+    });
+  } catch (err) {
+    return jsonResponse({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_) {}
+  }
+}
+
+// Add to your Apps Script Web App:
+// - Set Script Property: GEMINI_API_KEY = "your-google-ai-studio-key"
+// - Optional Script Property: DRIVE_FOLDER_ID = "your-folder-id"
+
+function getOrCreateImageFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const folderId = props.getProperty("DRIVE_FOLDER_ID");
+  if (folderId) {
+    return DriveApp.getFolderById(folderId);
+  }
+  const folderName = "SalesManager_Images";
+  const iter = DriveApp.getFoldersByName(folderName);
+  if (iter.hasNext()) {
+    const folder = iter.next();
+    props.setProperty("DRIVE_FOLDER_ID", folder.getId());
+    return folder;
+  }
+  const created = DriveApp.createFolder(folderName);
+  props.setProperty("DRIVE_FOLDER_ID", created.getId());
+  return created;
+}
+
+function handleUploadImage_(payload) {
+  const folder = getOrCreateImageFolder_();
+  const fileName = String(payload.fileName || ("item_" + Date.now() + ".jpg"));
+  const mimeType = String(payload.mimeType || "image/jpeg");
+  const base64Data = String(payload.base64 || "").replace(/^data:[^;]+;base64,/, "");
+  const bytes = Utilities.base64Decode(base64Data);
+  const blob = Utilities.newBlob(bytes, mimeType, fileName);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, fileName: file.getName(), fileId: file.getId() };
+}
+
+function extractDriveFileId_(value) {
+  const str = String(value || "").trim();
+  if (!str || !/drive\.google\.com/i.test(str)) return "";
+  if (/\/folders\//i.test(str)) return "";
+  const pathMatch = /\/file\/d\/([a-zA-Z0-9_-]+)/.exec(str);
+  if (pathMatch) return pathMatch[1];
+  const queryMatch = /[?&]id=([a-zA-Z0-9_-]+)/.exec(str);
+  if (queryMatch) return queryMatch[1];
+  return "";
+}
+
+function extractDriveFolderId_(value) {
+  const str = String(value || "").trim();
+  if (!str || !/drive\.google\.com/i.test(str)) return "";
+  const folderMatch = /\/folders\/([a-zA-Z0-9_-]+)/.exec(str);
+  return folderMatch ? folderMatch[1] : "";
+}
+
+function isWebSafeImageMime_(mime) {
+  const m = String(mime || "").toLowerCase();
+  return m === "image/jpeg" || m === "image/jpg" || m === "image/png" || m === "image/gif" || m === "image/webp";
+}
+
+function readDriveImagePayload_(file, requestKey) {
+  if (!file) return null;
+  let blob = null;
+  const fileMime = String(file.getMimeType() || "").toLowerCase();
+  let fileSize = 0;
+  try {
+    fileSize = Number(file.getSize()) || 0;
+  } catch (_) {
+    fileSize = 0;
+  }
+
+  // Use original blob only for compact, browser-renderable images;
+  // otherwise prefer Drive's converted PNG/JPEG thumbnail (handles HEIC & large photos).
+  if (isWebSafeImageMime_(fileMime) && fileSize > 0 && fileSize <= 750 * 1024) {
+    try {
+      blob = file.getBlob();
+    } catch (_) {
+      blob = null;
+    }
+  }
+
+  if (!blob) {
+    try {
+      blob = file.getThumbnail();
+    } catch (_) {
+      blob = null;
+    }
+  }
+
+  if (!blob && isWebSafeImageMime_(fileMime) && fileSize <= 5 * 1024 * 1024) {
+    try {
+      blob = file.getBlob();
+    } catch (_) {
+      blob = null;
+    }
+  }
+
+  if (!blob) return null;
+
+  const mime = blob.getContentType() || "image/png";
+  const b64 = Utilities.base64Encode(blob.getBytes());
+  return {
+    requestKey: requestKey,
+    fileName: file.getName() || requestKey,
+    mimeType: mime,
+    dataUrl: "data:" + mime + ";base64," + b64,
+    base64: b64
+  };
+}
+
+function handleGetImages_(fileNames) {
+  const names = Array.isArray(fileNames) ? fileNames : [];
+  const images = [];
+  let defaultFolder = null;
+
+  for (const name of names) {
+    const clean = String(name || "").trim();
+    if (!clean) continue;
+
+    const driveFolderId = extractDriveFolderId_(clean);
+    if (driveFolderId) {
+      try {
+        const targetFolder = DriveApp.getFolderById(driveFolderId);
+        const folderFiles = targetFolder.getFiles();
+        while (folderFiles.hasNext()) {
+          const f = folderFiles.next();
+          const mime = String(f.getMimeType() || "").toLowerCase();
+          if (mime && !mime.startsWith("image/")) continue;
+          const item = readDriveImagePayload_(f, clean);
+          if (item) images.push(item);
+        }
+      } catch (_) {}
+      continue;
+    }
+
+    let file = null;
+    const driveFileId = extractDriveFileId_(clean);
+    if (driveFileId) {
+      try {
+        file = DriveApp.getFileById(driveFileId);
+      } catch (_) {
+        file = null;
+      }
+    } else {
+      if (!defaultFolder) defaultFolder = getOrCreateImageFolder_();
+      const files = defaultFolder.getFilesByName(clean);
+      if (files.hasNext()) {
+        file = files.next();
+      }
+    }
+
+    if (file) {
+      try {
+        const item = readDriveImagePayload_(file, clean);
+        if (item) images.push(item);
+      } catch (_) {}
+    }
+  }
+  return { ok: true, images: images };
+}
+
+function handleAiPopulate_(payload) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!apiKey) {
+    return { ok: false, error: "GEMINI_API_KEY is not set in Script Properties." };
+  }
+
+  const currentName = String(payload.currentName || "").trim();
+  const existingDescription = String(payload.existingDescription || "").trim();
+  const existingPrice = String(payload.existingPrice || "").trim();
+  const imgs = Array.isArray(payload.images) ? payload.images : [];
+
+  const promptText = [
+    "You are a resale and listing assistant for secondhand/estate/online sales.",
+    "Examine any attached item images and text clues.",
+    "Current item name: " + (currentName || "(none provided)"),
+    "Existing description: " + (existingDescription || "(none)"),
+    "Existing price: " + (existingPrice || "(none)"),
+    "Return ONLY valid JSON (no markdown fences) with keys:",
+    "1. nameAccurate: boolean (true if the current name accurately identifies the item, false if blank, vague, or wrong)",
+    "2. nameSuggestion: string (clear, accurate resale listing title; if current name is already accurate, keep it or refine slightly)",
+    "3. description: string (detailed, marketplace-ready listing paragraph covering condition observations from photos/notes, likely features/materials, and key buyer details; if existing description has facts, preserve and expand them)",
+    "4. price: string (best-guess resale price formatted like '$45' based on comparable items for sale)"
+  ].join("\n");
+
+  const parts = [{ text: promptText }];
+  for (const img of imgs.slice(0, 4)) {
+    const rawB64 = String(img.base64 || img.dataUrl || "").replace(/^data:[^;]+;base64,/, "");
+    if (rawB64) {
+      parts.push({
+        inline_data: {
+          mime_type: img.mimeType || "image/jpeg",
+          data: rawB64
+        }
+      });
+    }
+  }
+
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+  const res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      contents: [{ parts: parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.3
+      }
+    })
+  });
+
+  const code = res.getResponseCode();
+  const text = res.getContentText();
+  if (code < 200 || code >= 300) {
+    return { ok: false, error: "Gemini API error (" + code + "): " + text };
+  }
+
+  const parsed = JSON.parse(text);
+  const rawJson = (((parsed.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || "{}";
+  const cleanedJson = rawJson.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  const result = JSON.parse(cleanedJson);
+
+  return {
+    ok: true,
+    nameAccurate: Boolean(result.nameAccurate),
+    nameSuggestion: String(result.nameSuggestion || "").trim(),
+    description: String(result.description || "").trim(),
+    price: String(result.price || "").trim()
+  };
+}
